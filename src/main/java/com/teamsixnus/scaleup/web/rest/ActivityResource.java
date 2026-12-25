@@ -4,6 +4,7 @@ import com.teamsixnus.scaleup.repository.ActivityRepository;
 import com.teamsixnus.scaleup.service.ActivityInviteService;
 import com.teamsixnus.scaleup.service.ActivityQueryService;
 import com.teamsixnus.scaleup.service.ActivityService;
+import com.teamsixnus.scaleup.service.OwnershipService;
 import com.teamsixnus.scaleup.service.criteria.ActivityCriteria;
 import com.teamsixnus.scaleup.service.dto.ActivityDTO;
 import com.teamsixnus.scaleup.service.dto.ActivityInviteDTO;
@@ -45,6 +46,8 @@ public class ActivityResource {
 
     private final ActivityService activityService;
 
+    private final OwnershipService ownershipService;
+
     private final ActivityRepository activityRepository;
 
     private final ActivityQueryService activityQueryService;
@@ -55,8 +58,10 @@ public class ActivityResource {
         ActivityService activityService,
         ActivityRepository activityRepository,
         ActivityQueryService activityQueryService,
-        ActivityInviteService activityInviteService
+        ActivityInviteService activityInviteService,
+        OwnershipService ownershipService
     ) {
+        this.ownershipService = ownershipService;
         this.activityService = activityService;
         this.activityRepository = activityRepository;
         this.activityQueryService = activityQueryService;
@@ -76,6 +81,7 @@ public class ActivityResource {
         if (activityDTO.getId() != null) {
             throw new BadRequestAlertException("A new activity cannot already have an ID", ENTITY_NAME, "idexists");
         }
+        activityDTO.setCreatorProfile(ownershipService.ownerForNewRecord(activityDTO.getCreatorProfile()));
         activityDTO = activityService.save(activityDTO);
         return ResponseEntity.created(new URI("/api/activities/" + activityDTO.getId()))
             .headers(HeaderUtil.createEntityCreationAlert(applicationName, false, ENTITY_NAME, activityDTO.getId().toString()))
@@ -109,6 +115,11 @@ public class ActivityResource {
             throw new BadRequestAlertException("Entity not found", ENTITY_NAME, "idnotfound");
         }
 
+        ActivityDTO stored = activityService
+            .findOne(id)
+            .orElseThrow(() -> new BadRequestAlertException("Entity not found", ENTITY_NAME, "idnotfound"));
+        requireCanEdit(stored);
+        activityDTO.setCreatorProfile(stored.getCreatorProfile()); // the owner never changes
         activityDTO = activityService.update(activityDTO);
         return ResponseEntity.ok()
             .headers(HeaderUtil.createEntityUpdateAlert(applicationName, false, ENTITY_NAME, activityDTO.getId().toString()))
@@ -141,6 +152,12 @@ public class ActivityResource {
 
         if (!activityRepository.existsById(id)) {
             throw new BadRequestAlertException("Entity not found", ENTITY_NAME, "idnotfound");
+        }
+
+        activityService.findOne(id).ifPresent(this::requireCanEdit);
+        // A partial update would write into the linked records themselves, which may belong to someone else
+        if (activityDTO.getCreatorProfile() != null || activityDTO.getSkill() != null) {
+            throw new BadRequestAlertException("Linked records cannot be changed by a partial update", ENTITY_NAME, "linkedrecord");
         }
 
         Optional<ActivityDTO> result = activityService.partialUpdate(activityDTO);
@@ -205,6 +222,8 @@ public class ActivityResource {
     public ResponseEntity<Void> deleteActivity(@PathVariable("id") Long id) {
         log.debug("REST request to delete Activity : {}", id);
 
+        activityService.findOne(id).ifPresent(this::requireCanEdit);
+
         // Step 1: Delete all activity invites associated with this activity
         boolean invitesDeleted = activityInviteService.deleteAllInvitesByActivityId(id);
 
@@ -220,9 +239,14 @@ public class ActivityResource {
             .headers(HeaderUtil.createEntityDeletionAlert(applicationName, false, ENTITY_NAME, id.toString()))
             .build();
     }
+
     //    private boolean deleteAllActivityInvite(Long id){
     //        // Find if exist
     //        List<ActivityInviteDTO> activityInvitesToDelete = activityInviteService
     //        return true
     //    }
+
+    private void requireCanEdit(ActivityDTO stored) {
+        ownershipService.requireAnyOwnerOrAdmin(stored.getCreatorProfile());
+    }
 }

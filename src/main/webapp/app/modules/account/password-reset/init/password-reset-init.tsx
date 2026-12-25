@@ -1,6 +1,7 @@
 import React, { useEffect } from 'react';
 import { ValidatedField, ValidatedForm, isEmail } from 'react-jhipster';
-import { Button, Alert, Col, Row } from 'reactstrap';
+import { Button } from 'reactstrap';
+import { Link } from 'react-router-dom';
 import { toast } from 'react-toastify';
 
 import { handlePasswordResetInit, reset } from '../password-reset.reducer';
@@ -29,33 +30,31 @@ export const PasswordResetInit = () => {
   }, [successMessage]);
 
   return (
-    <div>
-      <Row className="justify-content-center">
-        <Col md="8">
-          <h1>Reset your password</h1>
-          <Alert color="warning">
-            <p>Enter the email address you used to register</p>
-          </Alert>
-          <ValidatedForm onSubmit={handleValidSubmit}>
-            <ValidatedField
-              name="email"
-              label="Email"
-              placeholder="Your email"
-              type="email"
-              validate={{
-                required: { value: true, message: 'Your email is required.' },
-                minLength: { value: 5, message: 'Your email is required to be at least 5 characters.' },
-                maxLength: { value: 254, message: 'Your email cannot be longer than 50 characters.' },
-                validate: v => isEmail(v) || 'Your email is invalid.',
-              }}
-              data-cy="emailResetPassword"
-            />
-            <Button color="primary" type="submit" data-cy="submit">
-              Reset password
-            </Button>
-          </ValidatedForm>
-        </Col>
-      </Row>
+    <div className="page account-page">
+      <h1>Reset your password</h1>
+      <p className="mb-4">Enter the email address you signed up with. We&apos;ll send you a link to choose a new password.</p>
+      <div className="sheet sheet-pad">
+        <ValidatedForm onSubmit={handleValidSubmit}>
+          <ValidatedField
+            name="email"
+            label="Email"
+            type="email"
+            validate={{
+              required: { value: true, message: 'Enter your email.' },
+              minLength: { value: 5, message: 'Enter a full email address.' },
+              maxLength: { value: 254, message: 'Your email cannot be longer than 254 characters.' },
+              validate: v => isEmail(v) || 'Enter an email like name@company.com.',
+            }}
+            data-cy="emailResetPassword"
+          />
+          <Button color="primary" type="submit" data-cy="submit">
+            Send reset link
+          </Button>
+        </ValidatedForm>
+      </div>
+      <p className="mt-4">
+        <Link to="/login">Back to sign in</Link>
+      </p>
     </div>
   );
 };

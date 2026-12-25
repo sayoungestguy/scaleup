@@ -13,6 +13,7 @@ import com.teamsixnus.scaleup.domain.Activity;
 import com.teamsixnus.scaleup.domain.Skill;
 import com.teamsixnus.scaleup.domain.UserProfile;
 import com.teamsixnus.scaleup.repository.ActivityRepository;
+import com.teamsixnus.scaleup.security.AuthoritiesConstants;
 import com.teamsixnus.scaleup.service.dto.ActivityDTO;
 import com.teamsixnus.scaleup.service.mapper.ActivityMapper;
 import jakarta.persistence.EntityManager;
@@ -35,7 +36,7 @@ import org.springframework.transaction.annotation.Transactional;
  */
 @IntegrationTest
 @AutoConfigureMockMvc
-@WithMockUser
+@WithMockUser(authorities = AuthoritiesConstants.ADMIN)
 class ActivityResourceIT {
 
     private static final String DEFAULT_ACTIVITY_NAME = "AAAAAAAAAA";

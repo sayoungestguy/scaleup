@@ -1,0 +1,136 @@
+// Admin screens keep their tables. These rules quiet the generated markup.
+.admin-page {
+  max-width: 90rem;
+
+  h1,
+  h2 {
+    margin-bottom: 1.25rem;
+    font-size: $h1-font-size;
+  }
+
+  h2 > .d-flex {
+    flex-wrap: wrap;
+    justify-content: flex-start !important;
+    gap: 0.5rem;
+    margin-top: 1rem;
+  }
+
+  h2 .btn {
+    margin: 0 !important;
+  }
+
+  .table-responsive {
+    background: $surface;
+    border: 1px solid $line;
+    border-radius: $border-radius-lg;
+  }
+
+  .table-responsive .table-responsive {
+    border: 0;
+  }
+
+  .table {
+    --bs-table-bg: transparent;
+    --bs-table-striped-bg: transparent;
+    margin: 0;
+
+    th,
+    td {
+      padding: 0.75rem 1rem;
+      vertical-align: middle;
+    }
+
+    th {
+      white-space: nowrap;
+      font-weight: 600;
+      color: $ink-soft;
+    }
+
+    tr:last-child td {
+      border-bottom: 0;
+    }
+
+    // Row actions are links; only the page's main action is a solid button
+    .btn-group {
+      gap: 0.25rem;
+    }
+
+    .btn-group .btn {
+      color: $ink;
+      background: none;
+      border-color: transparent;
+      border-radius: $border-radius-sm;
+
+      &:hover {
+        background: $ground;
+      }
+
+      &.btn-danger {
+        color: $red;
+      }
+    }
+
+    // Status toggles sit in a cell of their own
+    td > .btn {
+      min-height: 0;
+      padding: 0.25rem 0.625rem;
+      font-size: 0.875rem;
+    }
+
+    .badge {
+      color: $ink !important;
+      font-weight: 500;
+      font-size: 0.875rem;
+      background: $navy-tint !important;
+    }
+  }
+
+  .hand {
+    cursor: pointer;
+  }
+
+  .jh-entity-details {
+    display: grid;
+    grid-template-columns: minmax(9rem, auto) minmax(0, 1fr);
+    gap: 0.75rem 1.5rem;
+    padding: 1.5rem;
+    background: $surface;
+    border: 1px solid $line;
+    border-radius: $border-radius-lg;
+
+    dt,
+    dd {
+      margin: 0;
+    }
+  }
+
+  form {
+    padding: 1.5rem;
+    background: $surface;
+    border: 1px solid $line;
+    border-radius: $border-radius-lg;
+  }
+
+  .pagination {
+    --bs-pagination-active-bg: #{$ink};
+    --bs-pagination-active-border-color: #{$ink};
+    --bs-pagination-color: #{$ink};
+    margin-top: 1rem;
+  }
+}
+
+.modal form {
+  padding: 0;
+  border: 0;
+}
+
+.health-details {
+  min-width: min(400px, 100%);
+}
+
+.thread-dump-modal-lock {
+  max-width: 450px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}

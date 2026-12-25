@@ -1,6 +1,8 @@
 package com.teamsixnus.scaleup.web.rest;
 
 import com.teamsixnus.scaleup.repository.SkillRepository;
+import com.teamsixnus.scaleup.security.AuthoritiesConstants;
+import com.teamsixnus.scaleup.service.OwnershipService;
 import com.teamsixnus.scaleup.service.SkillQueryService;
 import com.teamsixnus.scaleup.service.SkillService;
 import com.teamsixnus.scaleup.service.criteria.SkillCriteria;
@@ -20,6 +22,7 @@ import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.servlet.support.ServletUriComponentsBuilder;
 import tech.jhipster.web.util.HeaderUtil;
@@ -42,11 +45,19 @@ public class SkillResource {
 
     private final SkillService skillService;
 
+    private final OwnershipService ownershipService;
+
     private final SkillRepository skillRepository;
 
     private final SkillQueryService skillQueryService;
 
-    public SkillResource(SkillService skillService, SkillRepository skillRepository, SkillQueryService skillQueryService) {
+    public SkillResource(
+        SkillService skillService,
+        SkillRepository skillRepository,
+        SkillQueryService skillQueryService,
+        OwnershipService ownershipService
+    ) {
+        this.ownershipService = ownershipService;
         this.skillService = skillService;
         this.skillRepository = skillRepository;
         this.skillQueryService = skillQueryService;
@@ -98,6 +109,7 @@ public class SkillResource {
             throw new BadRequestAlertException("Entity not found", ENTITY_NAME, "idnotfound");
         }
 
+        skillService.findOne(id).ifPresent(this::requireCanEdit);
         skillDTO = skillService.update(skillDTO);
         return ResponseEntity.ok()
             .headers(HeaderUtil.createEntityUpdateAlert(applicationName, false, ENTITY_NAME, skillDTO.getId().toString()))
@@ -132,6 +144,7 @@ public class SkillResource {
             throw new BadRequestAlertException("Entity not found", ENTITY_NAME, "idnotfound");
         }
 
+        skillService.findOne(id).ifPresent(this::requireCanEdit);
         Optional<SkillDTO> result = skillService.partialUpdate(skillDTO);
 
         return ResponseUtil.wrapOrNotFound(
@@ -191,11 +204,16 @@ public class SkillResource {
      * @return the {@link ResponseEntity} with status {@code 204 (NO_CONTENT)}.
      */
     @DeleteMapping("/{id}")
+    @PreAuthorize("hasAuthority(\"" + AuthoritiesConstants.ADMIN + "\")")
     public ResponseEntity<Void> deleteSkill(@PathVariable("id") Long id) {
         log.debug("REST request to delete Skill : {}", id);
         skillService.delete(id);
         return ResponseEntity.noContent()
             .headers(HeaderUtil.createEntityDeletionAlert(applicationName, false, ENTITY_NAME, id.toString()))
             .build();
+    }
+
+    private void requireCanEdit(SkillDTO stored) {
+        ownershipService.requireCreatorOrAdmin(stored.getCreatedBy());
     }
 }

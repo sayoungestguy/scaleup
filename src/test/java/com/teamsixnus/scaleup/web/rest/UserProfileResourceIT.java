@@ -14,6 +14,7 @@ import com.teamsixnus.scaleup.domain.User;
 import com.teamsixnus.scaleup.domain.UserProfile;
 import com.teamsixnus.scaleup.repository.UserProfileRepository;
 import com.teamsixnus.scaleup.repository.UserRepository;
+import com.teamsixnus.scaleup.security.AuthoritiesConstants;
 import com.teamsixnus.scaleup.service.UserProfileService;
 import com.teamsixnus.scaleup.service.dto.UserProfileDTO;
 import com.teamsixnus.scaleup.service.mapper.UserProfileMapper;
@@ -42,7 +43,7 @@ import org.springframework.transaction.annotation.Transactional;
 @IntegrationTest
 @ExtendWith(MockitoExtension.class)
 @AutoConfigureMockMvc
-@WithMockUser
+@WithMockUser(authorities = AuthoritiesConstants.ADMIN)
 class UserProfileResourceIT {
 
     private static final String DEFAULT_NICKNAME = "AAAAAAAAAA";

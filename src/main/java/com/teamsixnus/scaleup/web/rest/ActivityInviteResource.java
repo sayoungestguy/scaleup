@@ -3,8 +3,13 @@ package com.teamsixnus.scaleup.web.rest;
 import com.teamsixnus.scaleup.repository.ActivityInviteRepository;
 import com.teamsixnus.scaleup.service.ActivityInviteQueryService;
 import com.teamsixnus.scaleup.service.ActivityInviteService;
+import com.teamsixnus.scaleup.service.ActivityService;
+import com.teamsixnus.scaleup.service.CodeTablesService;
+import com.teamsixnus.scaleup.service.OwnershipService;
 import com.teamsixnus.scaleup.service.criteria.ActivityInviteCriteria;
+import com.teamsixnus.scaleup.service.dto.ActivityDTO;
 import com.teamsixnus.scaleup.service.dto.ActivityInviteDTO;
+import com.teamsixnus.scaleup.service.dto.UserProfileDTO;
 import com.teamsixnus.scaleup.web.rest.errors.BadRequestAlertException;
 import java.net.URI;
 import java.net.URISyntaxException;
@@ -35,10 +40,18 @@ public class ActivityInviteResource {
 
     private static final String ENTITY_NAME = "activityInvite";
 
+    private static final String PENDING_STATUS = "pending";
+
     @Value("${jhipster.clientApp.name}")
     private String applicationName;
 
     private final ActivityInviteService activityInviteService;
+
+    private final OwnershipService ownershipService;
+
+    private final ActivityService activityService;
+
+    private final CodeTablesService codeTablesService;
 
     private final ActivityInviteRepository activityInviteRepository;
 
@@ -47,8 +60,14 @@ public class ActivityInviteResource {
     public ActivityInviteResource(
         ActivityInviteService activityInviteService,
         ActivityInviteRepository activityInviteRepository,
-        ActivityInviteQueryService activityInviteQueryService
+        ActivityInviteQueryService activityInviteQueryService,
+        OwnershipService ownershipService,
+        ActivityService activityService,
+        CodeTablesService codeTablesService
     ) {
+        this.activityService = activityService;
+        this.codeTablesService = codeTablesService;
+        this.ownershipService = ownershipService;
         this.activityInviteService = activityInviteService;
         this.activityInviteRepository = activityInviteRepository;
         this.activityInviteQueryService = activityInviteQueryService;
@@ -68,6 +87,7 @@ public class ActivityInviteResource {
         if (activityInviteDTO.getId() != null) {
             throw new BadRequestAlertException("A new activityInvite cannot already have an ID", ENTITY_NAME, "idexists");
         }
+        requireCanCreate(activityInviteDTO);
         activityInviteDTO = activityInviteService.save(activityInviteDTO);
         return ResponseEntity.created(new URI("/api/activity-invites/" + activityInviteDTO.getId()))
             .headers(HeaderUtil.createEntityCreationAlert(applicationName, false, ENTITY_NAME, activityInviteDTO.getId().toString()))
@@ -101,6 +121,20 @@ public class ActivityInviteResource {
             throw new BadRequestAlertException("Entity not found", ENTITY_NAME, "idnotfound");
         }
 
+        ActivityInviteDTO stored = activityInviteService
+            .findOne(id)
+            .orElseThrow(() -> new BadRequestAlertException("Entity not found", ENTITY_NAME, "idnotfound"));
+        requireCanEdit(stored);
+        if (
+            !ownershipService.isAdmin() &&
+            !ownershipService.isCurrentUser(stored.getInviteeProfile()) &&
+            changesReply(stored, activityInviteDTO)
+        ) {
+            throw ownershipService.denied();
+        }
+        // An invite always stays with the same activity and person
+        activityInviteDTO.setActivity(stored.getActivity());
+        activityInviteDTO.setInviteeProfile(stored.getInviteeProfile());
         activityInviteDTO = activityInviteService.update(activityInviteDTO);
         return ResponseEntity.ok()
             .headers(HeaderUtil.createEntityUpdateAlert(applicationName, false, ENTITY_NAME, activityInviteDTO.getId().toString()))
@@ -133,6 +167,16 @@ public class ActivityInviteResource {
 
         if (!activityInviteRepository.existsById(id)) {
             throw new BadRequestAlertException("Entity not found", ENTITY_NAME, "idnotfound");
+        }
+
+        activityInviteService.findOne(id).ifPresent(this::requireCanEdit);
+        // A partial update would write into the linked records themselves, which may belong to someone else
+        if (
+            activityInviteDTO.getActivity() != null ||
+            activityInviteDTO.getInviteeProfile() != null ||
+            activityInviteDTO.getStatus() != null
+        ) {
+            throw new BadRequestAlertException("Linked records cannot be changed by a partial update", ENTITY_NAME, "linkedrecord");
         }
 
         Optional<ActivityInviteDTO> result = activityInviteService.partialUpdate(activityInviteDTO);
@@ -196,9 +240,47 @@ public class ActivityInviteResource {
     @DeleteMapping("/{id}")
     public ResponseEntity<Void> deleteActivityInvite(@PathVariable("id") Long id) {
         log.debug("REST request to delete ActivityInvite : {}", id);
+        activityInviteService.findOne(id).ifPresent(this::requireCanEdit);
         activityInviteService.delete(id);
         return ResponseEntity.noContent()
             .headers(HeaderUtil.createEntityDeletionAlert(applicationName, false, ENTITY_NAME, id.toString()))
             .build();
+    }
+
+    /**
+     * Only the organiser may invite people, and a new invite cannot already carry the invitee's reply.
+     */
+    private void requireCanCreate(ActivityInviteDTO invite) {
+        if (ownershipService.isAdmin()) {
+            return;
+        }
+        ownershipService.requireAnyOwnerOrAdmin(organiserOf(invite));
+        boolean pending =
+            invite.getStatus() == null ||
+            (invite.getStatus().getId() != null &&
+                codeTablesService
+                    .findOne(invite.getStatus().getId())
+                    .filter(status -> PENDING_STATUS.equals(status.getCodeKey()))
+                    .isPresent());
+        if (!pending) {
+            throw ownershipService.denied();
+        }
+    }
+
+    private void requireCanEdit(ActivityInviteDTO stored) {
+        ownershipService.requireAnyOwnerOrAdmin(stored.getInviteeProfile(), organiserOf(stored));
+    }
+
+    private boolean changesReply(ActivityInviteDTO stored, ActivityInviteDTO requested) {
+        Long storedStatus = stored.getStatus() == null ? null : stored.getStatus().getId();
+        Long requestedStatus = requested.getStatus() == null ? null : requested.getStatus().getId();
+        return !Objects.equals(storedStatus, requestedStatus);
+    }
+
+    private UserProfileDTO organiserOf(ActivityInviteDTO invite) {
+        if (invite.getActivity() == null || invite.getActivity().getId() == null) {
+            return null;
+        }
+        return activityService.findOne(invite.getActivity().getId()).map(ActivityDTO::getCreatorProfile).orElse(null);
     }
 }

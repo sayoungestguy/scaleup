@@ -9,6 +9,7 @@ import password from 'app/modules/account/password/password.reducer';
 import settings from 'app/modules/account/settings/settings.reducer';
 import passwordReset from 'app/modules/account/password-reset/password-reset.reducer';
 import entitiesReducers from 'app/entities/reducers';
+import directory from 'app/shared/data/directory.reducer';
 import applicationProfile from './application-profile';
 import authentication from './authentication';
 /* jhipster-needle-add-reducer-import - JHipster will add reducer here */
@@ -24,6 +25,7 @@ const rootReducer: ReducersMapObject = {
   password,
   settings,
   loadingBar,
+  directory,
   /* jhipster-needle-add-reducer-combine - JHipster will add reducer here */
   ...entitiesReducers,
 };

@@ -180,7 +180,7 @@ export const UserSkillUpdate = () => {
                 <option value="" key="0" />
                 {codeTables
                   ? codeTables
-                      .filter(otherEntity => otherEntity.id === 1 || otherEntity.id === 2)
+                      .filter(otherEntity => otherEntity.codeKey === 'teach' || otherEntity.codeKey === 'learn')
                       .map(filteredEntity => (
                         <option value={filteredEntity.id} key={filteredEntity.id}>
                           {filteredEntity.codeValue}

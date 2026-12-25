@@ -1,23 +1,25 @@
 import React, { useEffect } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
-import { Row, Col, Alert } from 'reactstrap';
+import { Alert } from 'reactstrap';
 
 import { useAppDispatch, useAppSelector } from 'app/config/store';
 import { activateAction, reset } from './activate.reducer';
 
 const successAlert = (
   <Alert color="success">
-    <strong>Your user account has been activated. </strong>
+    Your account is ready.{' '}
     <Link to="/login" className="alert-link">
-      Please sign in
+      Sign in
     </Link>
-    .
   </Alert>
 );
 
 const failureAlert = (
   <Alert color="danger">
-    <strong>Your user could not be activated.</strong> Please use the registration form to sign up.
+    This activation link didn&apos;t work. It may have been used already.{' '}
+    <Link to="/account/register" className="alert-link">
+      Create an account
+    </Link>
   </Alert>
 );
 
@@ -38,14 +40,10 @@ export const ActivatePage = () => {
   const { activationSuccess, activationFailure } = useAppSelector(state => state.activate);
 
   return (
-    <div>
-      <Row className="justify-content-center">
-        <Col md="8">
-          <h1>Activation</h1>
-          {activationSuccess ? successAlert : undefined}
-          {activationFailure ? failureAlert : undefined}
-        </Col>
-      </Row>
+    <div className="page account-page">
+      <h1 className="mb-4">Activate your account</h1>
+      {activationSuccess ? successAlert : undefined}
+      {activationFailure ? failureAlert : undefined}
     </div>
   );
 };

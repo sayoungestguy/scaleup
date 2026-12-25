@@ -1,0 +1,342 @@
+.page-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  margin-bottom: 1.5rem;
+
+  h1 {
+    margin: 0;
+  }
+}
+
+.sheet {
+  background: $surface;
+  border: 1px solid $line;
+  border-radius: $border-radius-lg;
+}
+
+.sheet-pad {
+  padding: 1.5rem;
+}
+
+.block {
+  margin-bottom: 2.25rem;
+
+  > h2 {
+    margin-bottom: 0.75rem;
+  }
+}
+
+.avatar {
+  display: inline-grid;
+  place-items: center;
+  flex: none;
+  width: var(--size, 2.75rem);
+  height: var(--size, 2.75rem);
+  border-radius: 50%;
+  color: $ink;
+  font-size: calc(var(--size, 2.75rem) * 0.36);
+  font-weight: 600;
+  line-height: 1;
+
+  @each $i, $tint in (0: #cfe9d9, 1: #cddcf4, 2: #f6dfb4, 3: #f3d2ca, 4: #cbe4e8) {
+    &.tint-#{$i} {
+      background: $tint;
+    }
+  }
+}
+
+// People and sessions share one row: who or when, what, then the action
+.row-list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+
+  > li + li {
+    border-top: 1px solid $line;
+  }
+}
+
+.entry {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 0.75rem 1.125rem;
+  padding: 1.125rem 1.25rem;
+
+  .entry-title {
+    margin: 0;
+    font-size: 1.0625rem;
+    font-weight: 600;
+
+    a {
+      color: inherit;
+      text-decoration: none;
+
+      &:hover {
+        text-decoration: underline;
+      }
+    }
+  }
+
+  p {
+    margin: 0;
+  }
+}
+
+.entry-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+.date-tile {
+  width: 3.5rem;
+  text-align: center;
+  line-height: 1.2;
+  color: $ink-soft;
+  font-size: 0.875rem;
+
+  strong {
+    display: block;
+    color: $ink;
+    font-size: 1.625rem;
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+    line-height: 1.1;
+  }
+}
+
+.skill-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.375rem;
+  margin: 0.5rem 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.skill {
+  display: inline-block;
+  padding: 0.1875rem 0.625rem;
+  font-size: 0.9375rem;
+  background: $ground;
+  border-radius: $border-radius-sm;
+
+  &.match {
+    font-weight: 600;
+    color: #07522d;
+    background: $green-tint;
+  }
+}
+
+.state {
+  font-weight: 600;
+
+  &.accepted {
+    color: $green;
+  }
+
+  &.pending {
+    color: $amber;
+  }
+
+  &.declined {
+    color: $ink-soft;
+  }
+}
+
+.empty {
+  padding: 1.75rem 1.5rem;
+
+  h2,
+  h3 {
+    margin-bottom: 0.375rem;
+    font-size: 1.125rem;
+  }
+
+  p {
+    max-width: 38rem;
+    color: $ink-soft;
+  }
+
+  > :last-child {
+    margin-bottom: 0;
+  }
+}
+
+.placeholder-rows {
+  display: grid;
+  gap: 1px;
+  background: $line;
+  overflow: hidden;
+
+  span {
+    height: 5rem;
+    background: linear-gradient(90deg, $surface 30%, $ground 50%, $surface 70%) 0 0 / 300% 100%;
+    animation: placeholder-sweep 1.6s linear infinite;
+  }
+}
+
+@keyframes placeholder-sweep {
+  from {
+    background-position: 100% 0;
+  }
+
+  to {
+    background-position: 0 0;
+  }
+}
+
+.view-tabs {
+  display: flex;
+  gap: 1.5rem;
+  margin-bottom: 1.25rem;
+  overflow-x: auto;
+  border-bottom: 1px solid $line;
+
+  a {
+    flex: none;
+    padding: 0.625rem 0;
+    color: $ink-soft;
+    font-weight: 500;
+    text-decoration: none;
+
+    &:hover {
+      color: $ink;
+    }
+
+    &:focus-visible {
+      outline-offset: -3px;
+    }
+
+    &[aria-current] {
+      color: $ink;
+      font-weight: 600;
+      box-shadow: inset 0 -3px 0 $green;
+    }
+  }
+}
+
+.field {
+  margin-bottom: 1.375rem;
+}
+
+.field-help {
+  margin: -0.25rem 0 0.5rem;
+  color: $ink-soft;
+}
+
+.field-pair {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 10.5rem), 1fr));
+  gap: 0 1rem;
+}
+
+.form-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+  margin-top: 2rem;
+}
+
+.picker {
+  position: relative;
+}
+
+.picker-list {
+  position: absolute;
+  z-index: 20;
+  inset: calc(100% + 0.25rem) 0 auto;
+  max-height: 17rem;
+  margin: 0;
+  padding: 0.375rem;
+  overflow-y: auto;
+  list-style: none;
+  background: $surface;
+  border: 1px solid #8494a3;
+  border-radius: $border-radius;
+  box-shadow: 0 0.75rem 2rem rgba($ink, 0.14);
+
+  li {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 0 1rem;
+    min-height: 2.75rem;
+    padding: 0.625rem 0.75rem;
+    border-radius: $border-radius-sm;
+    cursor: pointer;
+
+    &[aria-selected='true'] {
+      background: $green-tint;
+    }
+
+    &.none {
+      color: $ink-soft;
+      cursor: default;
+    }
+  }
+}
+
+.chosen {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin: 0 0 0.75rem;
+  padding: 0;
+  list-style: none;
+
+  li {
+    display: inline-flex;
+    align-items: center;
+    padding-left: 0.75rem;
+    font-weight: 500;
+    background: $navy-tint;
+    border-radius: $border-radius;
+  }
+
+  button {
+    width: 2.75rem;
+    height: 2.75rem;
+    border: 0;
+    border-radius: $border-radius;
+    color: inherit;
+    background: none;
+
+    &:hover {
+      background: rgba($ink, 0.1);
+    }
+  }
+}
+
+.Toastify__toast {
+  font-family: inherit;
+  color: $ink;
+  border-radius: $border-radius;
+}
+
+@include media-breakpoint-down(md) {
+  // In the page flow, so the bottom bar can never cover the last suggestions
+  .picker-list {
+    position: static;
+    margin-top: 0.25rem;
+  }
+
+  .entry {
+    grid-template-columns: auto minmax(0, 1fr);
+    align-items: start;
+    padding: 1.125rem 1rem;
+
+    > .entry-actions {
+      grid-column: 2;
+    }
+  }
+
+  .sheet-pad {
+    padding: 1.25rem 1rem;
+  }
+}

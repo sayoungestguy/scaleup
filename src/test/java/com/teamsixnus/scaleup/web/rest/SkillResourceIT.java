@@ -11,6 +11,7 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 import com.teamsixnus.scaleup.IntegrationTest;
 import com.teamsixnus.scaleup.domain.Skill;
 import com.teamsixnus.scaleup.repository.SkillRepository;
+import com.teamsixnus.scaleup.security.AuthoritiesConstants;
 import com.teamsixnus.scaleup.service.dto.SkillDTO;
 import com.teamsixnus.scaleup.service.mapper.SkillMapper;
 import jakarta.persistence.EntityManager;
@@ -31,7 +32,7 @@ import org.springframework.transaction.annotation.Transactional;
  */
 @IntegrationTest
 @AutoConfigureMockMvc
-@WithMockUser
+@WithMockUser(authorities = AuthoritiesConstants.ADMIN)
 class SkillResourceIT {
 
     private static final String DEFAULT_SKILL_NAME = "AAAAAAAAAA";

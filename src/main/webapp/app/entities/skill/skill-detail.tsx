@@ -11,6 +11,8 @@ import { getSkillById } from './skill.reducer';
 
 export const SkillDetail = () => {
   const dispatch = useAppDispatch();
+  const isAdmin = useAppSelector(state => state.authentication.account?.authorities?.includes('ROLE_ADMIN'));
+  const login = useAppSelector(state => state.authentication.account?.login);
 
   const { id } = useParams<'id'>();
 
@@ -55,9 +57,11 @@ export const SkillDetail = () => {
           <FontAwesomeIcon icon="arrow-left" /> <span className="d-none d-md-inline">Back</span>
         </Button>
         &nbsp;
-        <Button tag={Link} to={`/skill/${skillEntity.id}/edit`} replace color="primary">
-          <FontAwesomeIcon icon="pencil-alt" /> <span className="d-none d-md-inline">Edit</span>
-        </Button>
+        {(isAdmin || skillEntity.createdBy === login) && (
+          <Button tag={Link} to={`/skill/${skillEntity.id}/edit`} replace color="primary">
+            <FontAwesomeIcon icon="pencil-alt" /> <span className="d-none d-md-inline">Edit</span>
+          </Button>
+        )}
       </Col>
     </Row>
   );

@@ -93,14 +93,14 @@ export const UserProfile = () => {
   return (
     <div>
       <h2 id="user-profile-heading" data-cy="UserProfileHeading">
-        User Profiles
+        Profiles
         <div className="d-flex justify-content-end">
           <Button className="me-2" color="info" onClick={handleSyncList} disabled={loading}>
             <FontAwesomeIcon icon="sync" spin={loading} /> Refresh list
           </Button>
           <Link to="/user-profile/new" className="btn btn-primary jh-create-entity" id="jh-create-entity" data-cy="entityCreateButton">
             <FontAwesomeIcon icon="plus" />
-            &nbsp; Create a new User Profile
+            &nbsp; Set up my profile
           </Link>
         </div>
       </h2>

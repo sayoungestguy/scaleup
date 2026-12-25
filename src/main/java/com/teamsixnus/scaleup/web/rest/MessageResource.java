@@ -7,6 +7,7 @@ import com.teamsixnus.scaleup.security.SecurityUtils; // Adjust the package if n
 import com.teamsixnus.scaleup.service.MessageQueryService;
 import com.teamsixnus.scaleup.service.MessageService;
 import com.teamsixnus.scaleup.service.MessageService; // Adjust the package if needed
+import com.teamsixnus.scaleup.service.OwnershipService;
 import com.teamsixnus.scaleup.service.UserService; // Ensure this import matches your actual UserService package
 import com.teamsixnus.scaleup.service.criteria.MessageCriteria;
 import com.teamsixnus.scaleup.service.dto.MessageDTO;
@@ -51,6 +52,8 @@ public class MessageResource {
 
     private final MessageService messageService;
 
+    private final OwnershipService ownershipService;
+
     private final MessageRepository messageRepository;
 
     private final MessageQueryService messageQueryService;
@@ -67,8 +70,10 @@ public class MessageResource {
         MessageService messageService,
         MessageRepository messageRepository,
         UserService userService,
-        MessageQueryService messageQueryService
+        MessageQueryService messageQueryService,
+        OwnershipService ownershipService
     ) {
+        this.ownershipService = ownershipService;
         this.messageService = messageService;
         this.messageRepository = messageRepository;
         this.userService = userService;
@@ -88,6 +93,11 @@ public class MessageResource {
         if (messageDTO.getId() != null) {
             throw new BadRequestAlertException("A new message cannot already have an ID", ENTITY_NAME, "idexists");
         }
+        // Nobody, administrators included, may send a message in someone else's name
+        if (messageDTO.getSenderProfile() != null && !ownershipService.isCurrentUser(messageDTO.getSenderProfile())) {
+            throw ownershipService.denied();
+        }
+        messageDTO.setSenderProfile(ownershipService.ownerForNewRecord(messageDTO.getSenderProfile()));
         messageDTO = messageService.save(messageDTO);
         return ResponseEntity.created(new URI("/api/messages/" + messageDTO.getId()))
             .headers(HeaderUtil.createEntityCreationAlert(applicationName, false, ENTITY_NAME, messageDTO.getId().toString()))
@@ -121,6 +131,11 @@ public class MessageResource {
             throw new BadRequestAlertException("Entity not found", ENTITY_NAME, "idnotfound");
         }
 
+        MessageDTO stored = messageService
+            .findOne(id)
+            .orElseThrow(() -> new BadRequestAlertException("Entity not found", ENTITY_NAME, "idnotfound"));
+        requireCanEdit(stored);
+        messageDTO.setSenderProfile(stored.getSenderProfile()); // the owner never changes
         messageDTO = messageService.update(messageDTO);
         return ResponseEntity.ok()
             .headers(HeaderUtil.createEntityUpdateAlert(applicationName, false, ENTITY_NAME, messageDTO.getId().toString()))
@@ -153,6 +168,12 @@ public class MessageResource {
 
         if (!messageRepository.existsById(id)) {
             throw new BadRequestAlertException("Entity not found", ENTITY_NAME, "idnotfound");
+        }
+
+        messageService.findOne(id).ifPresent(this::requireCanEdit);
+        // A partial update would write into the linked records themselves, which may belong to someone else
+        if (messageDTO.getSenderProfile() != null || messageDTO.getReceiverProfile() != null) {
+            throw new BadRequestAlertException("Linked records cannot be changed by a partial update", ENTITY_NAME, "linkedrecord");
         }
 
         Optional<MessageDTO> result = messageService.partialUpdate(messageDTO);
@@ -253,6 +274,7 @@ public class MessageResource {
     public ResponseEntity<MessageDTO> getMessage(@PathVariable("id") Long id) {
         log.debug("REST request to get Message : {}", id);
         Optional<MessageDTO> messageDTO = messageService.findOne(id);
+        messageDTO.ifPresent(stored -> ownershipService.requireAnyOwnerOrAdmin(stored.getSenderProfile(), stored.getReceiverProfile()));
         return ResponseUtil.wrapOrNotFound(messageDTO);
     }
 
@@ -265,9 +287,14 @@ public class MessageResource {
     @DeleteMapping("/{id}")
     public ResponseEntity<Void> deleteMessage(@PathVariable("id") Long id) {
         log.debug("REST request to delete Message : {}", id);
+        messageService.findOne(id).ifPresent(this::requireCanEdit);
         messageService.delete(id);
         return ResponseEntity.noContent()
             .headers(HeaderUtil.createEntityDeletionAlert(applicationName, false, ENTITY_NAME, id.toString()))
             .build();
+    }
+
+    private void requireCanEdit(MessageDTO stored) {
+        ownershipService.requireAnyOwnerOrAdmin(stored.getSenderProfile());
     }
 }

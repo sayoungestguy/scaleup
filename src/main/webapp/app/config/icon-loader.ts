@@ -34,6 +34,7 @@ import {
   faWrench,
   faEnvelope,
   faPeopleArrows,
+  faCalendar,
 } from '@fortawesome/free-solid-svg-icons';
 
 import { library } from '@fortawesome/fontawesome-svg-core';
@@ -75,5 +76,6 @@ export const loadIcons = () => {
     faWrench,
     faEnvelope,
     faPeopleArrows,
+    faCalendar,
   );
 };

@@ -118,14 +118,14 @@ export const UserSkill = () => {
   return (
     <div>
       <h2 id="user-skill-heading" data-cy="UserSkillHeading">
-        User Skills
+        Who teaches and learns what
         <div className="d-flex justify-content-end">
           <Button className="me-2" color="info" onClick={handleSyncList} disabled={loading}>
             <FontAwesomeIcon icon="sync" spin={loading} /> Refresh list
           </Button>
           <Link to="/user-skill/new" className="btn btn-primary jh-create-entity" id="jh-create-entity" data-cy="entityCreateButton">
             <FontAwesomeIcon icon="plus" />
-            &nbsp; Create a new User Skill
+            &nbsp; Add a skill
           </Link>
         </div>
       </h2>
