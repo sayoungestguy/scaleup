@@ -12,6 +12,7 @@ import com.teamsixnus.scaleup.IntegrationTest;
 import com.teamsixnus.scaleup.domain.Message;
 import com.teamsixnus.scaleup.domain.UserProfile;
 import com.teamsixnus.scaleup.repository.MessageRepository;
+import com.teamsixnus.scaleup.security.AuthoritiesConstants;
 import com.teamsixnus.scaleup.service.dto.MessageDTO;
 import com.teamsixnus.scaleup.service.mapper.MessageMapper;
 import jakarta.persistence.EntityManager;
@@ -34,7 +35,7 @@ import org.springframework.transaction.annotation.Transactional;
  */
 @IntegrationTest
 @AutoConfigureMockMvc
-@WithMockUser
+@WithMockUser(authorities = AuthoritiesConstants.ADMIN)
 class MessageResourceIT {
 
     private static final String DEFAULT_CONTENT = "AAAAAAAAAA";

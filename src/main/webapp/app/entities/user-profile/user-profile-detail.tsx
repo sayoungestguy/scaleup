@@ -22,6 +22,9 @@ export const UserProfileDetail = () => {
 
   const { id } = useParams<'id'>();
 
+  // A profile has the same id as its user; the server enforces the same rule
+  const canEdit = account?.id?.toString() === id || account?.authorities?.includes('ROLE_ADMIN');
+
   const pageLocation = useLocation();
   const navigate = useNavigate();
 
@@ -350,9 +353,11 @@ export const UserProfileDetail = () => {
                 </p>
               </div>
             </div>
-            <Button tag={Link} to={`/user-profile/${userProfileEntity.id}/edit`} color="danger" block>
-              Edit Profile
-            </Button>
+            {canEdit && (
+              <Button tag={Link} to={`/user-profile/${userProfileEntity.id}/edit`} color="danger" block>
+                Edit Profile
+              </Button>
+            )}
           </div>
 
           {/* Skills Attained Section */}
@@ -386,30 +391,32 @@ export const UserProfileDetail = () => {
                             <td style={{ textAlign: 'center', verticalAlign: 'middle' }}>{userSkill.yearsOfExperience}</td>
                             <td>{userSkill.skill ? <strong>{skillNames[userSkill.skill.id] || 'Loading...'}</strong> : ''}</td>
                             <td className="text-end">
-                              <div className="btn-group flex-btn-group-container">
-                                {/* <Button tag={Link} to={`/user-skill/${userSkill.id}`} color="info" size="sm" data-cy="entityDetailsButton">
+                              {canEdit && (
+                                <div className="btn-group flex-btn-group-container">
+                                  {/* <Button tag={Link} to={`/user-skill/${userSkill.id}`} color="info" size="sm" data-cy="entityDetailsButton">
                                   <FontAwesomeIcon icon="eye" /> <span className="d-none d-md-inline">View</span>
                                 </Button> */}
-                                <Button
-                                  tag={Link}
-                                  to={`/user-skill/${userSkill.id}/edit?page=${paginationState.activePage}&sort=${paginationState.sort},${paginationState.order}`}
-                                  color="primary"
-                                  size="sm"
-                                  data-cy="entityEditButton"
-                                >
-                                  <FontAwesomeIcon icon="pencil-alt" /> <span className="d-none d-md-inline">Edit</span>
-                                </Button>
-                                <Button
-                                  onClick={() =>
-                                    (window.location.href = `/user-skill/${userSkill.id}/delete?page=${paginationState.activePage}&sort=${paginationState.sort},${paginationState.order}`)
-                                  }
-                                  color="danger"
-                                  size="sm"
-                                  data-cy="entityDeleteButton"
-                                >
-                                  <FontAwesomeIcon icon="trash" /> <span className="d-none d-md-inline">Delete</span>
-                                </Button>
-                              </div>
+                                  <Button
+                                    tag={Link}
+                                    to={`/user-skill/${userSkill.id}/edit?page=${paginationState.activePage}&sort=${paginationState.sort},${paginationState.order}`}
+                                    color="primary"
+                                    size="sm"
+                                    data-cy="entityEditButton"
+                                  >
+                                    <FontAwesomeIcon icon="pencil-alt" /> <span className="d-none d-md-inline">Edit</span>
+                                  </Button>
+                                  <Button
+                                    onClick={() =>
+                                      (window.location.href = `/user-skill/${userSkill.id}/delete?page=${paginationState.activePage}&sort=${paginationState.sort},${paginationState.order}`)
+                                    }
+                                    color="danger"
+                                    size="sm"
+                                    data-cy="entityDeleteButton"
+                                  >
+                                    <FontAwesomeIcon icon="trash" /> <span className="d-none d-md-inline">Delete</span>
+                                  </Button>
+                                </div>
+                              )}
                             </td>
                           </tr>
                         ))}
@@ -420,9 +427,11 @@ export const UserProfileDetail = () => {
                   )}
                 </div>
               </div>
-              <Button tag={Link} to={`/user-skill/new`} color="primary" block>
-                Add Skill
-              </Button>
+              {canEdit && (
+                <Button tag={Link} to={`/user-skill/new`} color="primary" block>
+                  Add Skill
+                </Button>
+              )}
             </div>
 
             {/* Skills Goals Section */}
@@ -453,30 +462,32 @@ export const UserProfileDetail = () => {
                             <td>{}</td>
                             <td>{userSkill.skill ? <strong>{skillNames[userSkill.skill.id] || 'Loading...'}</strong> : ''}</td>
                             <td className="text-end">
-                              <div className="btn-group flex-btn-group-container">
-                                {/* <Button tag={Link} to={`/user-skill/${userSkill.id}`} color="info" size="sm" data-cy="entityDetailsButton">
+                              {canEdit && (
+                                <div className="btn-group flex-btn-group-container">
+                                  {/* <Button tag={Link} to={`/user-skill/${userSkill.id}`} color="info" size="sm" data-cy="entityDetailsButton">
                                   <FontAwesomeIcon icon="eye" /> <span className="d-none d-md-inline">View</span>
                                 </Button> */}
-                                <Button
-                                  tag={Link}
-                                  to={`/user-skill/${userSkill.id}/edit?page=${paginationState.activePage}&sort=${paginationState.sort},${paginationState.order}`}
-                                  color="primary"
-                                  size="sm"
-                                  data-cy="entityEditButton"
-                                >
-                                  <FontAwesomeIcon icon="pencil-alt" /> <span className="d-none d-md-inline">Edit</span>
-                                </Button>
-                                <Button
-                                  onClick={() =>
-                                    (window.location.href = `/user-skill/${userSkill.id}/delete?page=${paginationState.activePage}&sort=${paginationState.sort},${paginationState.order}`)
-                                  }
-                                  color="danger"
-                                  size="sm"
-                                  data-cy="entityDeleteButton"
-                                >
-                                  <FontAwesomeIcon icon="trash" /> <span className="d-none d-md-inline">Delete</span>
-                                </Button>
-                              </div>
+                                  <Button
+                                    tag={Link}
+                                    to={`/user-skill/${userSkill.id}/edit?page=${paginationState.activePage}&sort=${paginationState.sort},${paginationState.order}`}
+                                    color="primary"
+                                    size="sm"
+                                    data-cy="entityEditButton"
+                                  >
+                                    <FontAwesomeIcon icon="pencil-alt" /> <span className="d-none d-md-inline">Edit</span>
+                                  </Button>
+                                  <Button
+                                    onClick={() =>
+                                      (window.location.href = `/user-skill/${userSkill.id}/delete?page=${paginationState.activePage}&sort=${paginationState.sort},${paginationState.order}`)
+                                    }
+                                    color="danger"
+                                    size="sm"
+                                    data-cy="entityDeleteButton"
+                                  >
+                                    <FontAwesomeIcon icon="trash" /> <span className="d-none d-md-inline">Delete</span>
+                                  </Button>
+                                </div>
+                              )}
                             </td>
                           </tr>
                         ))}
@@ -487,9 +498,11 @@ export const UserProfileDetail = () => {
                   )}
                 </div>
               </div>
-              <Button tag={Link} to={`/user-skill/new`} color="primary" block>
-                Add Skill
-              </Button>
+              {canEdit && (
+                <Button tag={Link} to={`/user-skill/new`} color="primary" block>
+                  Add Skill
+                </Button>
+              )}
             </div>
           </div>
         </div>

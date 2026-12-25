@@ -1,6 +1,7 @@
 package com.teamsixnus.scaleup.web.rest;
 
 import com.teamsixnus.scaleup.repository.UserProfileRepository;
+import com.teamsixnus.scaleup.service.OwnershipService;
 import com.teamsixnus.scaleup.service.UserProfileQueryService;
 import com.teamsixnus.scaleup.service.UserProfileService;
 import com.teamsixnus.scaleup.service.criteria.UserProfileCriteria;
@@ -42,6 +43,8 @@ public class UserProfileResource {
 
     private final UserProfileService userProfileService;
 
+    private final OwnershipService ownershipService;
+
     private final UserProfileRepository userProfileRepository;
 
     private final UserProfileQueryService userProfileQueryService;
@@ -49,8 +52,10 @@ public class UserProfileResource {
     public UserProfileResource(
         UserProfileService userProfileService,
         UserProfileRepository userProfileRepository,
-        UserProfileQueryService userProfileQueryService
+        UserProfileQueryService userProfileQueryService,
+        OwnershipService ownershipService
     ) {
+        this.ownershipService = ownershipService;
         this.userProfileService = userProfileService;
         this.userProfileRepository = userProfileRepository;
         this.userProfileQueryService = userProfileQueryService;
@@ -69,6 +74,7 @@ public class UserProfileResource {
         if (userProfileDTO.getId() != null) {
             throw new BadRequestAlertException("A new userProfile cannot already have an ID", ENTITY_NAME, "idexists");
         }
+        ownershipService.requireUserOrAdmin(userProfileDTO.getUser().getId());
         userProfileDTO = userProfileService.save(userProfileDTO);
         return ResponseEntity.created(new URI("/api/user-profiles/" + userProfileDTO.getId()))
             .headers(HeaderUtil.createEntityCreationAlert(applicationName, false, ENTITY_NAME, userProfileDTO.getId().toString()))
@@ -102,6 +108,11 @@ public class UserProfileResource {
             throw new BadRequestAlertException("Entity not found", ENTITY_NAME, "idnotfound");
         }
 
+        UserProfileDTO stored = userProfileService
+            .findOne(id)
+            .orElseThrow(() -> new BadRequestAlertException("Entity not found", ENTITY_NAME, "idnotfound"));
+        requireCanEdit(stored);
+        userProfileDTO.setUser(stored.getUser()); // the owner never changes
         userProfileDTO = userProfileService.update(userProfileDTO);
         return ResponseEntity.ok()
             .headers(HeaderUtil.createEntityUpdateAlert(applicationName, false, ENTITY_NAME, userProfileDTO.getId().toString()))
@@ -134,6 +145,12 @@ public class UserProfileResource {
 
         if (!userProfileRepository.existsById(id)) {
             throw new BadRequestAlertException("Entity not found", ENTITY_NAME, "idnotfound");
+        }
+
+        userProfileService.findOne(id).ifPresent(this::requireCanEdit);
+        // A partial update would write into the linked records themselves, which may belong to someone else
+        if (userProfileDTO.getUser() != null) {
+            throw new BadRequestAlertException("Linked records cannot be changed by a partial update", ENTITY_NAME, "linkedrecord");
         }
 
         Optional<UserProfileDTO> result = userProfileService.partialUpdate(userProfileDTO);
@@ -197,9 +214,14 @@ public class UserProfileResource {
     @DeleteMapping("/{id}")
     public ResponseEntity<Void> deleteUserProfile(@PathVariable("id") Long id) {
         log.debug("REST request to delete UserProfile : {}", id);
+        userProfileService.findOne(id).ifPresent(this::requireCanEdit);
         userProfileService.delete(id);
         return ResponseEntity.noContent()
             .headers(HeaderUtil.createEntityDeletionAlert(applicationName, false, ENTITY_NAME, id.toString()))
             .build();
+    }
+
+    private void requireCanEdit(UserProfileDTO stored) {
+        ownershipService.requireUserOrAdmin(stored.getUser().getId());
     }
 }

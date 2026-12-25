@@ -161,7 +161,7 @@ export const ActivityInviteUpdate = () => {
                 <option value="" key="0" />
                 {codeTables
                   ? codeTables
-                      .filter(codeTable => codeTable.id >= 3 && codeTable.id <= 5)
+                      .filter(codeTable => (isNew ? codeTable.codeKey === 'pending' : codeTable.id >= 3 && codeTable.id <= 5))
                       .map(otherEntity => (
                         <option value={otherEntity.id} key={otherEntity.id}>
                           {otherEntity.codeValue}

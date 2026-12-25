@@ -14,6 +14,7 @@ import com.teamsixnus.scaleup.domain.Skill;
 import com.teamsixnus.scaleup.domain.UserProfile;
 import com.teamsixnus.scaleup.domain.UserSkill;
 import com.teamsixnus.scaleup.repository.UserSkillRepository;
+import com.teamsixnus.scaleup.security.AuthoritiesConstants;
 import com.teamsixnus.scaleup.service.dto.UserSkillDTO;
 import com.teamsixnus.scaleup.service.mapper.UserSkillMapper;
 import jakarta.persistence.EntityManager;
@@ -34,7 +35,7 @@ import org.springframework.transaction.annotation.Transactional;
  */
 @IntegrationTest
 @AutoConfigureMockMvc
-@WithMockUser
+@WithMockUser(authorities = AuthoritiesConstants.ADMIN)
 class UserSkillResourceIT {
 
     private static final Long DEFAULT_ID = 1L;

@@ -239,15 +239,17 @@ export const ActivityInvite = () => {
                       ) : (
                         ''
                       )}
-                      <Button
-                        tag={Link}
-                        to={`/activity-invite/${activityInvite.id}/edit?page=${paginationState.activePage}&sort=${paginationState.sort},${paginationState.order}`}
-                        color="primary"
-                        size="sm"
-                        data-cy="entityEditButton"
-                      >
-                        <FontAwesomeIcon icon="pencil-alt" /> <span className="d-none d-md-inline">Edit</span>
-                      </Button>
+                      {(isAdmin || activityInvite.inviteeProfile?.id === currentUser.id) && (
+                        <Button
+                          tag={Link}
+                          to={`/activity-invite/${activityInvite.id}/edit?page=${paginationState.activePage}&sort=${paginationState.sort},${paginationState.order}`}
+                          color="primary"
+                          size="sm"
+                          data-cy="entityEditButton"
+                        >
+                          <FontAwesomeIcon icon="pencil-alt" /> <span className="d-none d-md-inline">Edit</span>
+                        </Button>
+                      )}
                       {
                         <Button
                           onClick={() =>

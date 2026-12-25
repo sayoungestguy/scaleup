@@ -13,6 +13,7 @@ import com.teamsixnus.scaleup.domain.ActivityInvite;
 import com.teamsixnus.scaleup.domain.CodeTables;
 import com.teamsixnus.scaleup.domain.UserProfile;
 import com.teamsixnus.scaleup.repository.ActivityInviteRepository;
+import com.teamsixnus.scaleup.security.AuthoritiesConstants;
 import com.teamsixnus.scaleup.service.dto.ActivityInviteDTO;
 import com.teamsixnus.scaleup.service.mapper.ActivityInviteMapper;
 import jakarta.persistence.EntityManager;
@@ -33,7 +34,7 @@ import org.springframework.transaction.annotation.Transactional;
  */
 @IntegrationTest
 @AutoConfigureMockMvc
-@WithMockUser
+@WithMockUser(authorities = AuthoritiesConstants.ADMIN)
 class ActivityInviteResourceIT {
 
     private static final String ENTITY_API_URL = "/api/activity-invites";

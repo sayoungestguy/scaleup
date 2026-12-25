@@ -1,6 +1,7 @@
 package com.teamsixnus.scaleup.web.rest;
 
 import com.teamsixnus.scaleup.repository.UserSkillRepository;
+import com.teamsixnus.scaleup.service.OwnershipService;
 import com.teamsixnus.scaleup.service.UserSkillQueryService;
 import com.teamsixnus.scaleup.service.UserSkillService;
 import com.teamsixnus.scaleup.service.criteria.UserSkillCriteria;
@@ -42,6 +43,8 @@ public class UserSkillResource {
 
     private final UserSkillService userSkillService;
 
+    private final OwnershipService ownershipService;
+
     private final UserSkillRepository userSkillRepository;
 
     private final UserSkillQueryService userSkillQueryService;
@@ -49,8 +52,10 @@ public class UserSkillResource {
     public UserSkillResource(
         UserSkillService userSkillService,
         UserSkillRepository userSkillRepository,
-        UserSkillQueryService userSkillQueryService
+        UserSkillQueryService userSkillQueryService,
+        OwnershipService ownershipService
     ) {
+        this.ownershipService = ownershipService;
         this.userSkillService = userSkillService;
         this.userSkillRepository = userSkillRepository;
         this.userSkillQueryService = userSkillQueryService;
@@ -69,6 +74,7 @@ public class UserSkillResource {
         if (userSkillDTO.getId() != null) {
             throw new BadRequestAlertException("A new userSkill cannot already have an ID", ENTITY_NAME, "idexists");
         }
+        userSkillDTO.setUserProfile(ownershipService.ownerForNewRecord(userSkillDTO.getUserProfile()));
         userSkillDTO = userSkillService.save(userSkillDTO);
         return ResponseEntity.created(new URI("/api/user-skills/" + userSkillDTO.getId()))
             .headers(HeaderUtil.createEntityCreationAlert(applicationName, false, ENTITY_NAME, userSkillDTO.getId().toString()))
@@ -102,6 +108,11 @@ public class UserSkillResource {
             throw new BadRequestAlertException("Entity not found", ENTITY_NAME, "idnotfound");
         }
 
+        UserSkillDTO stored = userSkillService
+            .findOne(id)
+            .orElseThrow(() -> new BadRequestAlertException("Entity not found", ENTITY_NAME, "idnotfound"));
+        requireCanEdit(stored);
+        userSkillDTO.setUserProfile(stored.getUserProfile()); // the owner never changes
         userSkillDTO = userSkillService.update(userSkillDTO);
         return ResponseEntity.ok()
             .headers(HeaderUtil.createEntityUpdateAlert(applicationName, false, ENTITY_NAME, userSkillDTO.getId().toString()))
@@ -134,6 +145,12 @@ public class UserSkillResource {
 
         if (!userSkillRepository.existsById(id)) {
             throw new BadRequestAlertException("Entity not found", ENTITY_NAME, "idnotfound");
+        }
+
+        userSkillService.findOne(id).ifPresent(this::requireCanEdit);
+        // A partial update would write into the linked records themselves, which may belong to someone else
+        if (userSkillDTO.getUserProfile() != null || userSkillDTO.getSkill() != null || userSkillDTO.getSkillType() != null) {
+            throw new BadRequestAlertException("Linked records cannot be changed by a partial update", ENTITY_NAME, "linkedrecord");
         }
 
         Optional<UserSkillDTO> result = userSkillService.partialUpdate(userSkillDTO);
@@ -197,9 +214,14 @@ public class UserSkillResource {
     @DeleteMapping("/{id}")
     public ResponseEntity<Void> deleteUserSkill(@PathVariable("id") Long id) {
         log.debug("REST request to delete UserSkill : {}", id);
+        userSkillService.findOne(id).ifPresent(this::requireCanEdit);
         userSkillService.delete(id);
         return ResponseEntity.noContent()
             .headers(HeaderUtil.createEntityDeletionAlert(applicationName, false, ENTITY_NAME, id.toString()))
             .build();
+    }
+
+    private void requireCanEdit(UserSkillDTO stored) {
+        ownershipService.requireAnyOwnerOrAdmin(stored.getUserProfile());
     }
 }
