@@ -1,0 +1,105 @@
+@font-face {
+  font-family: 'Instrument Sans';
+  font-weight: 400 700;
+  font-style: normal;
+  font-display: swap;
+  src: url('/content/fonts/instrument-sans.woff2') format('woff2');
+}
+
+html {
+  // Always leave room for the scrollbar so pages do not shift sideways
+  overflow-y: scroll;
+  // Keeps focused fields clear of the fixed bars
+  scroll-padding: 7rem 0 6rem;
+}
+
+body {
+  min-height: 100vh;
+  overflow-wrap: break-word;
+}
+
+h1,
+h2,
+h3 {
+  text-wrap: balance;
+}
+
+p {
+  text-wrap: pretty;
+}
+
+// Headings take focus only so screen readers announce a new step
+[tabindex='-1']:focus {
+  outline: none;
+}
+
+:focus-visible {
+  outline: 3px solid $ink;
+  outline-offset: 2px;
+}
+
+.btn,
+.form-control,
+.form-select {
+  min-height: 2.75rem;
+}
+
+.btn-sm {
+  min-height: 2.25rem;
+}
+
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  text-decoration: none;
+
+  &:focus-visible {
+    outline: 3px solid $ink;
+    outline-offset: 2px;
+    box-shadow: none;
+  }
+}
+
+.btn-quiet {
+  --bs-btn-color: #{$ink};
+  --bs-btn-bg: #{$surface};
+  --bs-btn-border-color: #8494a3;
+  --bs-btn-hover-color: #{$ink};
+  --bs-btn-hover-bg: #{$ground};
+  --bs-btn-hover-border-color: #{$ink};
+  --bs-btn-active-color: #{$ink};
+  --bs-btn-active-bg: #{$line};
+  --bs-btn-active-border-color: #{$ink};
+  --bs-btn-disabled-color: #{$ink-soft};
+  --bs-btn-disabled-bg: #{$surface};
+}
+
+.btn-link {
+  text-decoration: underline;
+}
+
+.invalid-feedback {
+  display: block;
+  font-size: 0.9375rem;
+}
+
+.preserve-space {
+  white-space: pre-wrap;
+}
+
+.muted {
+  color: $ink-soft;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}

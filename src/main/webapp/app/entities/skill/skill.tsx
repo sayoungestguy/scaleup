@@ -101,7 +101,7 @@ export const Skill = () => {
           </Button>
           <Link to="/skill/new" className="btn btn-primary jh-create-entity" id="jh-create-entity" data-cy="entityCreateButton">
             <FontAwesomeIcon icon="plus" />
-            &nbsp; Create a new Skill
+            &nbsp; New skill
           </Link>
         </div>
       </h2>

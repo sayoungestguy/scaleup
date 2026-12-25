@@ -3,9 +3,8 @@ import './app.scss';
 import 'app/config/dayjs';
 
 import React, { useEffect } from 'react';
-import { Card } from 'reactstrap';
 import { BrowserRouter } from 'react-router-dom';
-import { ToastContainer, toast } from 'react-toastify';
+import { ToastContainer } from 'react-toastify';
 
 import { useAppDispatch, useAppSelector } from 'app/config/store';
 import { getSession } from 'app/shared/reducers/authentication';
@@ -19,8 +18,10 @@ import AppRoutes from 'app/routes';
 
 const baseHref = document.querySelector('base').getAttribute('href').replace(/\/$/, '');
 
-export const notify = (message: string) => {
-  toast(message);
+// The page has a <base>, so a plain #main link would leave the current route
+const skipToMain = (event: React.MouseEvent) => {
+  event.preventDefault();
+  document.getElementById('main')?.focus();
 };
 
 export const App = () => {
@@ -37,11 +38,13 @@ export const App = () => {
   const isInProduction = useAppSelector(state => state.applicationProfile.inProduction);
   const isOpenAPIEnabled = useAppSelector(state => state.applicationProfile.isOpenAPIEnabled);
 
-  const paddingTop = '60px';
   return (
     <BrowserRouter basename={baseHref}>
-      <div className="app-container" style={{ paddingTop }}>
-        <ToastContainer position="top-left" className="toastify-container" toastClassName="toastify-toast" />
+      <div className={`app-container${isAuthenticated ? ' signed-in' : ''}`}>
+        <a className="skip-link" href="#main" onClick={skipToMain}>
+          Skip to content
+        </a>
+        <ToastContainer position="top-center" hideProgressBar />
         <ErrorBoundary>
           <Header
             isAuthenticated={isAuthenticated}
@@ -51,14 +54,12 @@ export const App = () => {
             isOpenAPIEnabled={isOpenAPIEnabled}
           />
         </ErrorBoundary>
-        <div className="container-fluid view-container" id="app-view-container">
-          <Card className="jh-card">
-            <ErrorBoundary>
-              <AppRoutes />
-            </ErrorBoundary>
-          </Card>
-          <Footer />
-        </div>
+        <main id="main" className="app-main" tabIndex={-1}>
+          <ErrorBoundary>
+            <AppRoutes />
+          </ErrorBoundary>
+        </main>
+        <Footer />
       </div>
     </BrowserRouter>
   );

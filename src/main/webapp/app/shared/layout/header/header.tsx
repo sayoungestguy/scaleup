@@ -1,13 +1,9 @@
-import './header.scss';
-
-import React, { useState } from 'react';
-
-import { Navbar, Nav, NavbarToggler, Collapse } from 'reactstrap';
-import { Dropdown, DropdownToggle, DropdownMenu, DropdownItem } from 'reactstrap';
+import React from 'react';
+import { NavLink, Link } from 'react-router-dom';
+import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import LoadingBar from 'react-redux-loading-bar';
 
-import { Home, Brand } from './header-components';
-import { AdminMenu, EntitiesMenu, AccountMenu } from '../menus';
+import { AdminMenu, AccountMenu } from '../menus';
 
 export interface IHeaderProps {
   isAuthenticated: boolean;
@@ -17,44 +13,41 @@ export interface IHeaderProps {
   isOpenAPIEnabled: boolean;
 }
 
-const Header = (props: IHeaderProps) => {
-  const [menuOpen, setMenuOpen] = useState(false);
+const PLACES = [
+  { to: '/', label: 'Home', icon: 'home' },
+  { to: '/find', label: 'Find', icon: 'search' },
+  { to: '/sessions', label: 'Sessions', icon: 'calendar' },
+  { to: '/messages', label: 'Messages', icon: 'envelope' },
+] as const;
 
-  const renderDevRibbon = () =>
-    props.isInProduction === false ? (
-      <div className="ribbon dev">
-        <a href="">Development</a>
+const Header = ({ isAuthenticated, isAdmin, isInProduction }: IHeaderProps) => (
+  <header id="app-header">
+    <LoadingBar className="loading-bar" />
+    <div className="app-navbar" data-cy="navbar">
+      <Link to="/" className="wordmark" aria-label="ScaleUp home">
+        <span>Scale</span>Up
+      </Link>
+      {isInProduction === false && <span className="ribbon dev">Development</span>}
+      {isAuthenticated && (
+        <nav aria-label="Main">
+          <ul className="primary-nav" id="entity-menu" data-cy="entity">
+            {PLACES.map(({ to, label, icon }) => (
+              <li key={to}>
+                <NavLink to={to} end={to === '/'}>
+                  <FontAwesomeIcon icon={icon} />
+                  {label}
+                </NavLink>
+              </li>
+            ))}
+          </ul>
+        </nav>
+      )}
+      <div className="header-end">
+        {isAuthenticated && isAdmin && <AdminMenu />}
+        <AccountMenu isAuthenticated={isAuthenticated} />
       </div>
-    ) : null;
-
-  const handleNavClick = () => {
-    if (menuOpen) {
-      setMenuOpen(false);
-    }
-  };
-
-  const toggleMenu = () => setMenuOpen(!menuOpen);
-
-  return (
-    <div id="app-header">
-      {renderDevRibbon()}
-      <LoadingBar className="loading-bar" />
-      <Navbar data-cy="navbar" dark expand="md" fixed="top" className="jh-navbar">
-        <NavbarToggler aria-label="Menu" onClick={toggleMenu} aria-expanded={menuOpen} />
-        <Brand />
-        <Collapse isOpen={menuOpen} navbar>
-          <Nav id="header-tabs" className="ms-auto" navbar>
-            <Home />
-            {props.isAuthenticated && <EntitiesMenu />}
-            {props.isAuthenticated && props.isAdmin && (
-              <AdminMenu showOpenAPI={props.isOpenAPIEnabled} showDatabase={!props.isInProduction} />
-            )}
-            <AccountMenu isAuthenticated={props.isAuthenticated} />
-          </Nav>
-        </Collapse>
-      </Navbar>
     </div>
-  );
-};
+  </header>
+);
 
 export default Header;

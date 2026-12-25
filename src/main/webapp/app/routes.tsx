@@ -14,9 +14,14 @@ import PrivateRoute from 'app/shared/auth/private-route';
 import ErrorBoundaryRoutes from 'app/shared/error/error-boundary-routes';
 import PageNotFound from 'app/shared/error/page-not-found';
 import { AUTHORITIES } from 'app/config/constants';
-import CodeTables from 'app/entities/code-tables';
+import AdminPage from 'app/shared/layout/admin-page';
+import Help from 'app/modules/help/help';
 
-const loading = <div>loading ...</div>;
+const loading = (
+  <div className="page" role="status">
+    Loading…
+  </div>
+);
 
 const Account = Loadable({
   loader: () => import(/* webpackChunkName: "account" */ 'app/modules/account'),
@@ -29,46 +34,47 @@ const Admin = Loadable({
 });
 const AppRoutes = () => {
   return (
-    <div className="view-routes">
-      <ErrorBoundaryRoutes>
-        <Route index element={<Home />} />
-        <Route path="login" element={<Login />} />
-        <Route path="logout" element={<Logout />} />
-        <Route path="account">
-          <Route
-            path="*"
-            element={
-              <PrivateRoute hasAnyAuthorities={[AUTHORITIES.ADMIN, AUTHORITIES.USER]}>
-                <Account />
-              </PrivateRoute>
-            }
-          />
-          <Route path="register" element={<Register />} />
-          <Route path="activate" element={<Activate />} />
-          <Route path="reset">
-            <Route path="request" element={<PasswordResetInit />} />
-            <Route path="finish" element={<PasswordResetFinish />} />
-          </Route>
-        </Route>
-        <Route
-          path="admin/*"
-          element={
-            <PrivateRoute hasAnyAuthorities={[AUTHORITIES.ADMIN]}>
-              <Admin />
-            </PrivateRoute>
-          }
-        />
+    <ErrorBoundaryRoutes>
+      <Route index element={<Home />} />
+      <Route path="login" element={<Login />} />
+      <Route path="logout" element={<Logout />} />
+      <Route path="help" element={<Help />} />
+      <Route path="account">
         <Route
           path="*"
           element={
-            <PrivateRoute hasAnyAuthorities={[AUTHORITIES.USER]}>
-              <EntitiesRoutes />
+            <PrivateRoute hasAnyAuthorities={[AUTHORITIES.ADMIN, AUTHORITIES.USER]}>
+              <Account />
             </PrivateRoute>
           }
         />
-        <Route path="*" element={<PageNotFound />} />
-      </ErrorBoundaryRoutes>
-    </div>
+        <Route path="register" element={<Register />} />
+        <Route path="activate" element={<Activate />} />
+        <Route path="reset">
+          <Route path="request" element={<PasswordResetInit />} />
+          <Route path="finish" element={<PasswordResetFinish />} />
+        </Route>
+      </Route>
+      <Route
+        path="admin/*"
+        element={
+          <PrivateRoute hasAnyAuthorities={[AUTHORITIES.ADMIN]}>
+            <AdminPage>
+              <Admin />
+            </AdminPage>
+          </PrivateRoute>
+        }
+      />
+      <Route
+        path="*"
+        element={
+          <PrivateRoute hasAnyAuthorities={[AUTHORITIES.USER]}>
+            <EntitiesRoutes />
+          </PrivateRoute>
+        }
+      />
+      <Route path="*" element={<PageNotFound />} />
+    </ErrorBoundaryRoutes>
   );
 };
 

@@ -1,16 +1,18 @@
 import React from 'react';
+import { DropdownMenu, DropdownToggle, UncontrolledDropdown } from 'reactstrap';
 
-import { UncontrolledDropdown, DropdownToggle, DropdownMenu } from 'reactstrap';
-import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
+interface INavDropdownProps {
+  id: string;
+  label: React.ReactNode;
+  'data-cy'?: string;
+  children: React.ReactNode;
+}
 
-export const NavDropdown = props => (
-  <UncontrolledDropdown nav inNavbar id={props.id} data-cy={props['data-cy']}>
-    <DropdownToggle nav caret className="d-flex align-items-center">
-      <FontAwesomeIcon icon={props.icon} />
-      <span>{props.name}</span>
+export const NavDropdown = ({ id, label, children, ...rest }: INavDropdownProps) => (
+  <UncontrolledDropdown id={id} data-cy={rest['data-cy']}>
+    <DropdownToggle tag="button" type="button" caret className="nav-link btn d-flex align-items-center">
+      {label}
     </DropdownToggle>
-    <DropdownMenu end style={props.style}>
-      {props.children}
-    </DropdownMenu>
+    <DropdownMenu end>{children}</DropdownMenu>
   </UncontrolledDropdown>
 );

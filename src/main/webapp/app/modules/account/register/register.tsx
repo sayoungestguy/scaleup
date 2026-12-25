@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { ValidatedField, ValidatedForm, isEmail } from 'react-jhipster';
-import { Row, Col, Alert, Button } from 'reactstrap';
+import { Button } from 'reactstrap';
 import { toast } from 'react-toastify';
 import { Link, useNavigate } from 'react-router-dom'; // Import useNavigate
 
@@ -36,85 +36,71 @@ export const RegisterPage = () => {
   }, [successMessage, navigate]); // Add navigate to dependency array
 
   return (
-    <div>
-      <Row className="justify-content-center">
-        <Col md="8">
-          <h1 id="register-title" data-cy="registerTitle">
-            Registration
-          </h1>
-        </Col>
-      </Row>
-      <Row className="justify-content-center">
-        <Col md="8">
-          <ValidatedForm id="register-form" onSubmit={handleValidSubmit}>
-            <ValidatedField
-              name="username"
-              label="Username"
-              placeholder="Your username"
-              validate={{
-                required: { value: true, message: 'Your username is required.' },
-                pattern: {
-                  value: /^[a-zA-Z0-9!$&*+=?^_`{|}~.-]+@[a-zA-Z0-9-]+(?:\\.[a-zA-Z0-9-]+)*$|^[_.@A-Za-z0-9-]+$/,
-                  message: 'Your username is invalid.',
-                },
-                minLength: { value: 1, message: 'Your username is required to be at least 1 character.' },
-                maxLength: { value: 50, message: 'Your username cannot be longer than 50 characters.' },
-              }}
-              data-cy="username"
-            />
-            <ValidatedField
-              name="email"
-              label="Email"
-              placeholder="Your email"
-              type="email"
-              validate={{
-                required: { value: true, message: 'Your email is required.' },
-                minLength: { value: 5, message: 'Your email is required to be at least 5 characters.' },
-                maxLength: { value: 254, message: 'Your email cannot be longer than 50 characters.' },
-                validate: v => isEmail(v) || 'Your email is invalid.',
-              }}
-              data-cy="email"
-            />
-            <ValidatedField
-              name="firstPassword"
-              label="New password"
-              placeholder="New password"
-              type="password"
-              onChange={updatePassword}
-              validate={{
-                required: { value: true, message: 'Your password is required.' },
-                minLength: { value: 4, message: 'Your password is required to be at least 4 characters.' },
-                maxLength: { value: 50, message: 'Your password cannot be longer than 50 characters.' },
-              }}
-              data-cy="firstPassword"
-            />
-            <PasswordStrengthBar password={password} />
-            <ValidatedField
-              name="secondPassword"
-              label="New password confirmation"
-              placeholder="Confirm the new password"
-              type="password"
-              validate={{
-                required: { value: true, message: 'Your confirmation password is required.' },
-                minLength: { value: 4, message: 'Your confirmation password is required to be at least 4 characters.' },
-                maxLength: { value: 50, message: 'Your confirmation password cannot be longer than 50 characters.' },
-                validate: v => v === password || 'The password and its confirmation do not match!',
-              }}
-              data-cy="secondPassword"
-            />
-            <Button id="register-submit" color="primary" type="submit" data-cy="submit">
-              Register
-            </Button>
-          </ValidatedForm>
-          <p>&nbsp;</p>
-          <Alert color="warning">
-            <span>If you want to </span>
-            <Link to="/login" className="alert-link">
-              sign in
-            </Link>
-          </Alert>
-        </Col>
-      </Row>
+    <div className="page account-page">
+      <h1 id="register-title" data-cy="registerTitle" className="mb-4">
+        Create your account
+      </h1>
+      <div className="sheet sheet-pad">
+        <ValidatedForm id="register-form" onSubmit={handleValidSubmit}>
+          <ValidatedField
+            name="username"
+            label="Username"
+            validate={{
+              required: { value: true, message: 'Choose a username.' },
+              pattern: {
+                value: /^[a-zA-Z0-9!$&*+=?^_`{|}~.-]+@[a-zA-Z0-9-]+(?:\\.[a-zA-Z0-9-]+)*$|^[_.@A-Za-z0-9-]+$/,
+                message: 'Use only letters, numbers, dots, dashes and underscores, or an email address.',
+              },
+              minLength: { value: 1, message: 'Your username is required to be at least 1 character.' },
+              maxLength: { value: 50, message: 'Your username cannot be longer than 50 characters.' },
+            }}
+            data-cy="username"
+          />
+          <ValidatedField
+            name="email"
+            label="Email"
+            type="email"
+            validate={{
+              required: { value: true, message: 'Enter your work email.' },
+              minLength: { value: 5, message: 'Enter a full email address.' },
+              maxLength: { value: 254, message: 'Your email cannot be longer than 254 characters.' },
+              validate: v => isEmail(v) || 'Enter an email like name@company.com.',
+            }}
+            data-cy="email"
+          />
+          <ValidatedField
+            name="firstPassword"
+            label="Password"
+            type="password"
+            onChange={updatePassword}
+            validate={{
+              required: { value: true, message: 'Choose a password.' },
+              minLength: { value: 4, message: 'Use at least 4 characters.' },
+              maxLength: { value: 50, message: 'Your password cannot be longer than 50 characters.' },
+            }}
+            data-cy="firstPassword"
+          />
+          <PasswordStrengthBar password={password} />
+          <ValidatedField
+            name="secondPassword"
+            label="Repeat password"
+            type="password"
+            validate={{
+              required: { value: true, message: 'Repeat your password.' },
+              minLength: { value: 4, message: 'Use at least 4 characters.' },
+              maxLength: { value: 50, message: 'Your confirmation password cannot be longer than 50 characters.' },
+              validate: v => v === password || 'The passwords don’t match.',
+            }}
+            data-cy="secondPassword"
+          />
+          <Button id="register-submit" color="primary" type="submit" data-cy="submit">
+            Create account
+          </Button>
+        </ValidatedForm>
+      </div>
+      <p className="mt-4">
+        Already have an account? <Link to="/login">Sign in</Link>
+      </p>
     </div>
   );
 };

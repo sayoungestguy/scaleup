@@ -1,79 +1,51 @@
-import React, { useEffect } from 'react';
+import React from 'react';
+import { Link } from 'react-router-dom';
+
+import { useAppSelector } from 'app/config/store';
 import MenuItem from 'app/shared/layout/menus/menu-item';
-import { useAppDispatch, useAppSelector } from 'app/config/store'; // Import the selector to get account
-
+import Avatar from 'app/shared/ui/avatar';
 import { NavDropdown } from './menu-components';
-import { getEntities, getEntityByCreatedBy } from 'app/modules/account/profile/user-profile.reducer';
-import { IUserProfile } from 'app/shared/model/user-profile.model';
 
-const accountMenuItemsAuthenticated = () => {
-  const dispatch = useAppDispatch();
-  const account = useAppSelector(state => state.authentication.account); // Get account information
-  const userProfileEntitties = useAppSelector(state => state.userProfile.entities);
+export const AccountMenu = ({ isAuthenticated = false }) => {
+  const account = useAppSelector(state => state.authentication.account);
+  const nickname: string = useAppSelector(state => state.directory?.profiles.find(profile => profile.id === account?.id)?.nickname);
 
-  useEffect(() => {
-    dispatch(
-      getEntities({
-        query: `createdBy.equals=${account.login}`,
-      }),
-    );
-  }, []);
-
-  const loggedInUserProfile = userProfileEntitties.find((profile: IUserProfile) => profile.createdBy === account.login);
-
-  // if user doesn't have a user profile created, the profile option will route to the create a new profile page
-  if (!loggedInUserProfile?.id) {
+  if (!isAuthenticated) {
     return (
-      <>
-        <MenuItem icon="asterisk" to="/user-profile/new" data-cy="profile">
-          Profile
-        </MenuItem>
-        {/*<MenuItem icon="wrench" to="/account/settings" data-cy="settings">*/}
-        {/*  Settings*/}
-        {/*</MenuItem>*/}
-        <MenuItem icon="lock" to="/account/password" data-cy="passwordItem">
-          Password
-        </MenuItem>
-        <MenuItem icon="sign-out-alt" to="/logout" data-cy="logout">
-          Sign out
-        </MenuItem>
-      </>
+      <div id="account-menu" data-cy="accountMenu" className="d-flex gap-2">
+        <Link id="login-item" className="nav-link btn" to="/login" data-cy="login">
+          Sign in
+        </Link>
+        <Link className="nav-link btn" to="/account/register" data-cy="register">
+          Create account
+        </Link>
+      </div>
     );
   }
 
+  const name = nickname || account?.login || 'Account';
   return (
-    <>
-      <MenuItem icon="asterisk" to={`/user-profile/${loggedInUserProfile?.id}`} data-cy="profile">
-        Profile
+    <NavDropdown
+      id="account-menu"
+      data-cy="accountMenu"
+      label={
+        <>
+          <Avatar id={account?.id} name={name} size="2.125rem" />
+          <span className="account-name">{name}</span>
+          <span className="visually-hidden">account menu</span>
+        </>
+      }
+    >
+      <MenuItem to={`/people/${account?.id}`} data-cy="profile">
+        My profile
       </MenuItem>
-
-      {/*<MenuItem icon="wrench" to="/account/settings" data-cy="settings">*/}
-      {/*  Settings*/}
-      {/*</MenuItem>*/}
-      <MenuItem icon="lock" to="/account/password" data-cy="passwordItem">
-        Password
+      <MenuItem to="/account/password" data-cy="passwordItem">
+        Change password
       </MenuItem>
-      <MenuItem icon="sign-out-alt" to="/logout" data-cy="logout">
+      <MenuItem to="/help">Help</MenuItem>
+      <MenuItem to="/logout" data-cy="logout">
         Sign out
       </MenuItem>
-    </>
+    </NavDropdown>
   );
 };
-
-const accountMenuItems = () => (
-  <>
-    <MenuItem id="login-item" icon="sign-in-alt" to="/login" data-cy="login">
-      Sign in
-    </MenuItem>
-    <MenuItem icon="user-plus" to="/account/register" data-cy="register">
-      Register
-    </MenuItem>
-  </>
-);
-
-export const AccountMenu = ({ isAuthenticated = false }) => (
-  <NavDropdown icon="user" name="My Account" id="account-menu" data-cy="accountMenu">
-    {isAuthenticated && accountMenuItemsAuthenticated()}
-    {!isAuthenticated && accountMenuItems()}
-  </NavDropdown>
-);

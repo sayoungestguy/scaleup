@@ -1,0 +1,642 @@
+// Signed out: the question people arrive with, set as if typed into the search box
+.opening {
+  display: grid;
+  grid-template-columns: minmax(0, 7fr) minmax(22rem, 5fr);
+  height: 100%;
+  min-height: calc(100vh - 8.0625rem);
+}
+
+.opening-idea {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  padding: 3rem clamp(1.25rem, 5vw, 5rem) 3rem max(1rem, calc((100vw - 72rem) / 2));
+  color: #fff;
+  background: $ink;
+
+  h1 {
+    margin-bottom: 2rem;
+    font-size: clamp(2.5rem, 5.4vw, 5rem);
+    font-weight: 600;
+    line-height: 1.06;
+    letter-spacing: -0.03em;
+  }
+
+  .asked {
+    display: inline-block;
+    color: $green-bright;
+    border-bottom: 0.06em solid;
+  }
+
+  p {
+    max-width: 28rem;
+    margin: 0;
+    font-size: 1.1875rem;
+    color: #d6deec;
+  }
+}
+
+.opening-form {
+  align-self: center;
+  width: 100%;
+  max-width: 28rem;
+  margin: 0 auto;
+  padding: 2.5rem 1.5rem;
+
+  h2 {
+    margin-bottom: 1.5rem;
+    font-size: 1.5rem;
+  }
+}
+
+.account-page {
+  max-width: 34rem;
+}
+
+// Home
+.ask {
+  padding: 2.75rem max(1rem, calc((100% - 72rem) / 2)) 2.5rem;
+  color: #fff;
+  background: $ink;
+
+  h1 {
+    margin-bottom: 1.25rem;
+    font-size: clamp(2rem, 4vw, 3rem);
+    letter-spacing: -0.02em;
+  }
+
+  a {
+    display: inline-flex;
+    align-items: center;
+    min-height: 2rem;
+    margin-right: 1rem;
+    color: #fff;
+    text-underline-offset: 0.2em;
+  }
+
+  :focus-visible {
+    outline-color: $green-bright;
+  }
+}
+
+.ask-box {
+  display: flex;
+  gap: 0.625rem;
+  max-width: 44rem;
+
+  .form-control {
+    flex: 1;
+    min-height: 3.5rem;
+    padding-inline: 1.125rem;
+    font-size: 1.125rem;
+    border-color: transparent;
+  }
+}
+
+.btn-bright {
+  --bs-btn-color: #{$ink};
+  --bs-btn-bg: #{$green-bright};
+  --bs-btn-hover-color: #{$ink};
+  --bs-btn-hover-bg: #57df89;
+  --bs-btn-active-color: #{$ink};
+  --bs-btn-active-bg: #24b95c;
+  flex: none;
+  padding-inline: 1.375rem;
+  font-weight: 600;
+}
+
+.ask-list {
+  margin: 1rem 0 0;
+  color: #d6deec;
+}
+
+.home-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 8fr) minmax(0, 5fr);
+  gap: 0 2.5rem;
+}
+
+.nudge {
+  padding-left: 1.25rem;
+  border-left: 4px solid $green;
+
+  h2 {
+    margin-bottom: 0.375rem;
+  }
+
+  p {
+    margin-bottom: 0.5rem;
+  }
+}
+
+// In a narrow column the action drops under the text
+.compact .entry {
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  padding: 1rem;
+
+  > .entry-actions {
+    grid-column: 2 / -1;
+  }
+}
+
+// Find
+.find-search {
+  max-width: 46rem;
+  margin-bottom: 2rem;
+
+  h1 {
+    margin-bottom: 1rem;
+  }
+
+  .form-control {
+    min-height: 3.5rem;
+  }
+}
+
+.find-grid {
+  display: grid;
+  grid-template-columns: 15rem minmax(0, 1fr);
+  gap: 0 2.5rem;
+  align-items: start;
+
+  > :only-child {
+    grid-column: 1 / -1;
+  }
+}
+
+.skill-index {
+  position: sticky;
+  top: 5.5rem;
+  max-height: calc(100vh - 7rem);
+  margin-left: -0.75rem;
+  padding: 0 0 1rem;
+  overflow-y: auto;
+
+  h2 {
+    padding-left: 0.75rem;
+    font-size: 1.125rem;
+  }
+
+  ul {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  a {
+    display: flex;
+    justify-content: space-between;
+    gap: 0.75rem;
+    padding: 0.5rem 0.75rem;
+    color: $ink;
+    text-decoration: none;
+    border-radius: $border-radius-sm;
+
+    &:hover {
+      background: $line;
+    }
+
+    &:focus-visible {
+      outline-offset: -3px;
+    }
+
+    &[aria-current] {
+      font-weight: 600;
+      background: $green-tint;
+    }
+  }
+}
+
+// Session
+.back {
+  display: inline-block;
+  margin-bottom: 1rem;
+  color: $ink-soft;
+}
+
+.session-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
+  gap: 2rem 3.5rem;
+
+  h2 {
+    margin-bottom: 0.75rem;
+  }
+}
+
+.facts {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 14rem), 1fr));
+  gap: 1.25rem 2rem;
+  margin: 1.75rem 0;
+
+  dt {
+    color: $ink-soft;
+    font-weight: 500;
+  }
+
+  dd {
+    margin: 0;
+    font-size: 1.125rem;
+  }
+}
+
+.session-note {
+  max-width: 40rem;
+}
+
+// Person
+.person-head {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  gap: 1rem 1.75rem;
+  align-items: center;
+  margin-bottom: 2.5rem;
+
+  h1 {
+    margin: 0;
+    font-size: 2.25rem;
+  }
+
+  p {
+    max-width: 38rem;
+    margin: 0.5rem 0 0;
+  }
+
+  .person-role {
+    margin-top: 0.125rem;
+    font-size: 1.125rem;
+    color: $ink-soft;
+  }
+}
+
+.person-skills {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 2rem;
+  align-items: start;
+}
+
+.skill-row,
+.skill-editor .row-list li {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 0.875rem 1.25rem;
+}
+
+.skill-editor .row-list {
+  border-bottom: 1px solid $line;
+}
+
+.skill-add {
+  padding: 1.25rem;
+
+  &.with-years {
+    display: grid;
+    grid-template-columns: 11rem minmax(0, 1fr);
+    gap: 0.75rem;
+  }
+}
+
+.steps {
+  display: block;
+  width: 100%;
+  height: 0.375rem;
+  margin-bottom: 1.75rem;
+  appearance: none;
+  border: 0;
+  border-radius: 1rem;
+  overflow: hidden;
+  background: $line;
+
+  &::-webkit-progress-bar {
+    background: $line;
+  }
+
+  &::-webkit-progress-value {
+    background: $green;
+  }
+
+  &::-moz-progress-bar {
+    background: $green;
+  }
+}
+
+// Messages
+.mail {
+  display: grid;
+  grid-template-columns: 21rem minmax(0, 1fr);
+  height: max(30rem, calc(100vh - 17rem));
+  margin-top: 1.25rem;
+}
+
+.mail-list {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  border-right: 1px solid $line;
+
+  nav {
+    overflow-y: auto;
+  }
+
+  nav a {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    gap: 0.75rem;
+    align-items: center;
+    padding: 0.875rem 1rem;
+    color: inherit;
+    text-decoration: none;
+
+    &:hover {
+      background: $ground;
+    }
+
+    &:focus-visible {
+      outline-offset: -3px;
+    }
+
+    &[aria-current] {
+      background: $green-tint;
+    }
+  }
+
+  strong,
+  .preview {
+    display: block;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .preview {
+    color: $ink-soft;
+  }
+
+  time {
+    font-size: 0.875rem;
+    align-self: start;
+  }
+}
+
+.mail-new {
+  padding: 1rem;
+  border-bottom: 1px solid $line;
+}
+
+.mail-thread {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+
+  header {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.25rem 1rem;
+    min-height: 4rem;
+    padding: 0.75rem 1.25rem;
+    border-bottom: 1px solid $line;
+
+    h2 {
+      flex: 1;
+      margin: 0;
+      font-size: 1.25rem;
+
+      a {
+        color: inherit;
+        text-decoration: none;
+
+        &:hover {
+          text-decoration: underline;
+        }
+      }
+    }
+
+    .back {
+      display: none;
+      width: 100%;
+      margin: 0;
+    }
+  }
+}
+
+.mail-idle {
+  display: grid;
+  place-items: center;
+  flex: 1;
+  padding: 2rem;
+}
+
+.mail-messages {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 1rem;
+  margin: 0;
+  padding: 1.25rem;
+  overflow-y: auto;
+  list-style: none;
+
+  li {
+    max-width: min(34rem, 85%);
+
+    > p {
+      margin: 0 0 0.25rem;
+      padding: 0.625rem 0.875rem;
+      background: $ground;
+      border-radius: $border-radius-lg;
+      overflow-wrap: anywhere;
+    }
+
+    > div {
+      font-size: 0.875rem;
+    }
+  }
+
+  .from-me {
+    align-self: flex-end;
+
+    > p {
+      background: $green-tint;
+    }
+
+    > div {
+      text-align: right;
+    }
+  }
+}
+
+.text-button {
+  margin-left: 0.5rem;
+  padding: 0.25rem;
+  color: inherit;
+  text-decoration: underline;
+  background: none;
+  border: 0;
+}
+
+.mail-write {
+  display: flex;
+  gap: 0.75rem;
+  align-items: flex-end;
+  padding: 1rem 1.25rem;
+  border-top: 1px solid $line;
+
+  textarea {
+    resize: vertical;
+  }
+}
+
+.help h2 {
+  margin-top: 2rem;
+}
+
+@include media-breakpoint-between(md, lg) {
+  // Beside the skill index there is no room for two buttons in a line
+  .find-grid .entry-actions {
+    flex-direction: column;
+    align-items: stretch;
+  }
+}
+
+@include media-breakpoint-down(lg) {
+  .home-grid,
+  .session-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .find-grid {
+    grid-template-columns: 12rem minmax(0, 1fr);
+    gap: 0 1.5rem;
+  }
+
+  .mail {
+    grid-template-columns: 17rem minmax(0, 1fr);
+  }
+}
+
+@include media-breakpoint-down(md) {
+  .opening {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .opening-idea {
+    padding: 2.5rem 1rem;
+
+    h1 {
+      margin-bottom: 1rem;
+    }
+
+    p {
+      font-size: 1.0625rem;
+    }
+  }
+
+  .opening-form {
+    padding: 2rem 1rem;
+  }
+
+  .ask {
+    padding-block: 1.75rem;
+  }
+
+  .ask-box {
+    flex-direction: column;
+  }
+
+  .find-grid,
+  .person-skills {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  // The index becomes a wrapped set of choices, and gives way once someone searches
+  .skill-index {
+    position: static;
+    max-height: none;
+    margin-left: 0;
+    margin-bottom: 1.5rem;
+    overflow: visible;
+
+    &.searching {
+      display: none;
+    }
+
+    h2 {
+      padding-left: 0;
+    }
+
+    ul {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+    }
+
+    a {
+      min-height: 2.75rem;
+      margin: 0;
+      align-items: center;
+      background: $surface;
+      border: 1px solid $line;
+    }
+  }
+
+  .person-head {
+    grid-template-columns: auto minmax(0, 1fr);
+    align-items: start;
+
+    .avatar {
+      --size: 4rem !important;
+    }
+
+    h1 {
+      font-size: 1.75rem;
+    }
+
+    .entry-actions {
+      grid-column: 1 / -1;
+    }
+  }
+
+  .skill-add.with-years {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .mail {
+    grid-template-columns: minmax(0, 1fr);
+    height: auto;
+    min-height: 24rem;
+
+    .mail-list {
+      border-right: 0;
+    }
+
+    .mail-thread {
+      display: none;
+    }
+
+    &.reading {
+      height: calc(100dvh - 11rem);
+      margin-top: 0;
+
+      .mail-list {
+        display: none;
+      }
+
+      .mail-thread {
+        display: flex;
+      }
+
+      header .back {
+        display: block;
+      }
+    }
+  }
+
+  .messages-page:has(.reading) {
+    padding-block: 1rem;
+  }
+}

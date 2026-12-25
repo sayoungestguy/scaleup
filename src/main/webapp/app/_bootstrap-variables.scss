@@ -1,28 +1,69 @@
 /*
-* Bootstrap overrides https://v4-alpha.getbootstrap.com/getting-started/options/
-* All values defined in bootstrap source
-* https://github.com/twbs/bootstrap/blob/v4-dev/scss/_variables.scss can be overwritten here
-* Make sure not to add !default to values here
-*/
+ * ScaleUp's colours and type, applied to Bootstrap so that every screen shares them.
+ * Green and navy come from the ScaleUp logo; the ground is the grey-blue behind it.
+ * Do not add !default to values here.
+ */
 
-// Options:
-// Quickly modify global styling by enabling or disabling optional features.
+$ink: #17233d;
+$ink-soft: #526077;
+$ground: #edf3f4;
+$surface: #ffffff;
+$line: #d2dee1;
+$green: #0b7a43;
+$green-bright: #2fd16c;
+$green-tint: #dcf2e4;
+$navy-tint: #e1e8f5;
+$amber: #7d4b00;
+$amber-tint: #fcecc9;
+$red: #b42318;
+$red-tint: #fbe4e1;
+
+$primary: $green;
+$success: $green;
+$secondary: $ink-soft;
+$info: #44587d;
+$warning: #e0a72e;
+$danger: $red;
+$dark: $ink;
+
+$body-bg: $ground;
+$body-color: $ink;
+$body-secondary-color: $ink-soft;
+$border-color: $line;
+$link-color: $green;
+$link-decoration: underline;
+
 $enable-rounded: true;
 $enable-shadows: false;
 $enable-gradients: false;
 $enable-transitions: true;
-$enable-hover-media-query: false;
+$enable-smooth-scroll: false;
 $enable-grid-classes: true;
-$enable-print-styles: true;
 
-// Components:
-// Define common padding and border radius sizes and more.
+$border-radius: 0.5rem;
+$border-radius-lg: 0.75rem;
+$border-radius-sm: 0.375rem;
 
-$border-radius: 0.15rem;
-$border-radius-lg: 0.125rem;
-$border-radius-sm: 0.1rem;
+$font-family-sans-serif:
+  'Instrument Sans',
+  system-ui,
+  -apple-system,
+  'Segoe UI',
+  sans-serif;
+$headings-font-weight: 600;
+$headings-line-height: 1.2;
+$h1-font-size: 2rem;
+$h2-font-size: 1.375rem;
+$h3-font-size: 1.125rem;
 
-// Body:
-// Settings for the `<body>` element.
-
-$body-bg: #ffffff;
+$btn-font-weight: 550;
+$btn-padding-y: 0.5625rem;
+$btn-padding-x: 1rem;
+$input-bg: $surface;
+$input-border-color: #8494a3;
+$form-check-input-border: 1px solid #6b7c8d;
+$input-padding-y: 0.5625rem;
+$form-label-font-weight: 550;
+$focus-ring-color: rgba($ink, 0.35);
+$modal-header-border-width: 0;
+$modal-footer-border-width: 0;

@@ -1,7 +1,7 @@
 import React, { useState, useEffect } from 'react';
-import { Col, Row, Button } from 'reactstrap';
+import { Button } from 'reactstrap';
 import { ValidatedField, ValidatedForm } from 'react-jhipster';
-import { useSearchParams } from 'react-router-dom';
+import { Link, useSearchParams } from 'react-router-dom';
 import { toast } from 'react-toastify';
 
 import { handlePasswordResetFinish, reset } from '../password-reset.reducer';
@@ -33,11 +33,10 @@ export const PasswordResetFinishPage = () => {
         <ValidatedField
           name="newPassword"
           label="New password"
-          placeholder="New password"
           type="password"
           validate={{
-            required: { value: true, message: 'Your password is required.' },
-            minLength: { value: 4, message: 'Your password is required to be at least 4 characters.' },
+            required: { value: true, message: 'Choose a password.' },
+            minLength: { value: 4, message: 'Use at least 4 characters.' },
             maxLength: { value: 50, message: 'Your password cannot be longer than 50 characters.' },
           }}
           onChange={updatePassword}
@@ -46,19 +45,18 @@ export const PasswordResetFinishPage = () => {
         <PasswordStrengthBar password={password} />
         <ValidatedField
           name="confirmPassword"
-          label="New password confirmation"
-          placeholder="Confirm the new password"
+          label="Repeat new password"
           type="password"
           validate={{
-            required: { value: true, message: 'Your confirmation password is required.' },
-            minLength: { value: 4, message: 'Your confirmation password is required to be at least 4 characters.' },
+            required: { value: true, message: 'Repeat your new password.' },
+            minLength: { value: 4, message: 'Use at least 4 characters.' },
             maxLength: { value: 50, message: 'Your confirmation password cannot be longer than 50 characters.' },
-            validate: v => v === password || 'The password and its confirmation do not match!',
+            validate: v => v === password || 'The passwords don’t match.',
           }}
           data-cy="confirmResetPassword"
         />
-        <Button color="success" type="submit" data-cy="submit">
-          Update to new password
+        <Button color="primary" type="submit" data-cy="submit">
+          Save new password
         </Button>
       </ValidatedForm>
     );
@@ -73,13 +71,15 @@ export const PasswordResetFinishPage = () => {
   }, [successMessage]);
 
   return (
-    <div>
-      <Row className="justify-content-center">
-        <Col md="4">
-          <h1>Reset password</h1>
-          <div>{key ? getResetForm() : null}</div>
-        </Col>
-      </Row>
+    <div className="page account-page">
+      <h1 className="mb-4">Choose a new password</h1>
+      {key ? (
+        <div className="sheet sheet-pad">{getResetForm()}</div>
+      ) : (
+        <p>
+          This link is incomplete. <Link to="/account/reset/request">Ask for a new one</Link>.
+        </p>
+      )}
     </div>
   );
 };
