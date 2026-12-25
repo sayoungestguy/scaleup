@@ -14,6 +14,8 @@ import { getAllSkills, reset } from './skill.reducer';
 
 export const Skill = () => {
   const dispatch = useAppDispatch();
+  const isAdmin = useAppSelector(state => state.authentication.account?.authorities?.includes('ROLE_ADMIN'));
+  const login = useAppSelector(state => state.authentication.account?.login);
 
   const pageLocation = useLocation();
   const navigate = useNavigate();
@@ -151,25 +153,29 @@ export const Skill = () => {
                       <Button tag={Link} to={`/skill/${skill.id}`} color="info" size="sm" data-cy="entityDetailsButton">
                         <FontAwesomeIcon icon="eye" /> <span className="d-none d-md-inline">View</span>
                       </Button>
-                      <Button
-                        tag={Link}
-                        to={`/skill/${skill.id}/edit?page=${paginationState.activePage}&sort=${paginationState.sort},${paginationState.order}`}
-                        color="primary"
-                        size="sm"
-                        data-cy="entityEditButton"
-                      >
-                        <FontAwesomeIcon icon="pencil-alt" /> <span className="d-none d-md-inline">Edit</span>
-                      </Button>
-                      <Button
-                        onClick={() =>
-                          (window.location.href = `/skill/${skill.id}/delete?page=${paginationState.activePage}&sort=${paginationState.sort},${paginationState.order}`)
-                        }
-                        color="danger"
-                        size="sm"
-                        data-cy="entityDeleteButton"
-                      >
-                        <FontAwesomeIcon icon="trash" /> <span className="d-none d-md-inline">Delete</span>
-                      </Button>
+                      {(isAdmin || skill.createdBy === login) && (
+                        <Button
+                          tag={Link}
+                          to={`/skill/${skill.id}/edit?page=${paginationState.activePage}&sort=${paginationState.sort},${paginationState.order}`}
+                          color="primary"
+                          size="sm"
+                          data-cy="entityEditButton"
+                        >
+                          <FontAwesomeIcon icon="pencil-alt" /> <span className="d-none d-md-inline">Edit</span>
+                        </Button>
+                      )}
+                      {isAdmin && (
+                        <Button
+                          onClick={() =>
+                            (window.location.href = `/skill/${skill.id}/delete?page=${paginationState.activePage}&sort=${paginationState.sort},${paginationState.order}`)
+                          }
+                          color="danger"
+                          size="sm"
+                          data-cy="entityDeleteButton"
+                        >
+                          <FontAwesomeIcon icon="trash" /> <span className="d-none d-md-inline">Delete</span>
+                        </Button>
+                      )}
                     </div>
                   </td>
                 </tr>

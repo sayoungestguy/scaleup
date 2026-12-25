@@ -51,6 +51,15 @@ public class OwnershipService {
     }
 
     /**
+     * For shared records that have no owner profile, only the login of whoever created them.
+     */
+    public void requireCreatorOrAdmin(String createdBy) {
+        if (!isAdmin() && !SecurityUtils.getCurrentUserLogin().filter(login -> login.equals(createdBy)).isPresent()) {
+            throw denied();
+        }
+    }
+
+    /**
      * Works out the owner of a new record: the current user, unless an administrator says otherwise.
      */
     public UserProfileDTO ownerForNewRecord(UserProfileDTO requested) {

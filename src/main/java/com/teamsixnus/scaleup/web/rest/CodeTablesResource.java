@@ -1,6 +1,7 @@
 package com.teamsixnus.scaleup.web.rest;
 
 import com.teamsixnus.scaleup.repository.CodeTablesRepository;
+import com.teamsixnus.scaleup.security.AuthoritiesConstants;
 import com.teamsixnus.scaleup.service.CodeTablesQueryService;
 import com.teamsixnus.scaleup.service.CodeTablesService;
 import com.teamsixnus.scaleup.service.criteria.CodeTablesCriteria;
@@ -20,6 +21,7 @@ import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.servlet.support.ServletUriComponentsBuilder;
 import tech.jhipster.web.util.HeaderUtil;
@@ -64,6 +66,7 @@ public class CodeTablesResource {
      * @throws URISyntaxException if the Location URI syntax is incorrect.
      */
     @PostMapping("")
+    @PreAuthorize("hasAuthority(\"" + AuthoritiesConstants.ADMIN + "\")")
     public ResponseEntity<CodeTablesDTO> createCodeTables(@Valid @RequestBody CodeTablesDTO codeTablesDTO) throws URISyntaxException {
         log.debug("REST request to save CodeTables : {}", codeTablesDTO);
         if (codeTablesDTO.getId() != null) {
@@ -86,6 +89,7 @@ public class CodeTablesResource {
      * @throws URISyntaxException if the Location URI syntax is incorrect.
      */
     @PutMapping("/{id}")
+    @PreAuthorize("hasAuthority(\"" + AuthoritiesConstants.ADMIN + "\")")
     public ResponseEntity<CodeTablesDTO> updateCodeTables(
         @PathVariable(value = "id", required = false) final Long id,
         @Valid @RequestBody CodeTablesDTO codeTablesDTO
@@ -120,6 +124,7 @@ public class CodeTablesResource {
      * @throws URISyntaxException if the Location URI syntax is incorrect.
      */
     @PatchMapping(value = "/{id}", consumes = { "application/json", "application/merge-patch+json" })
+    @PreAuthorize("hasAuthority(\"" + AuthoritiesConstants.ADMIN + "\")")
     public ResponseEntity<CodeTablesDTO> partialUpdateCodeTables(
         @PathVariable(value = "id", required = false) final Long id,
         @NotNull @RequestBody CodeTablesDTO codeTablesDTO
@@ -195,6 +200,7 @@ public class CodeTablesResource {
      * @return the {@link ResponseEntity} with status {@code 204 (NO_CONTENT)}.
      */
     @DeleteMapping("/{id}")
+    @PreAuthorize("hasAuthority(\"" + AuthoritiesConstants.ADMIN + "\")")
     public ResponseEntity<Void> deleteCodeTables(@PathVariable("id") Long id) {
         log.debug("REST request to delete CodeTables : {}", id);
         codeTablesService.delete(id);

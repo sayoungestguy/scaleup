@@ -254,4 +254,56 @@ class OwnershipIT {
         send(patch(url("activity-invites")).contentType("application/merge-patch+json"), guest, body).andExpect(status().isBadRequest());
         assertThat(em.find(Activity.class, activity.getId()).getActivityName()).isEqualTo("Original");
     }
+
+    @Test
+    void skillsCanBeCreatedByEveryoneAndDeletedOnlyByAdministrators() throws Exception {
+        send(post("/api/skills"), stranger, Map.of("skillName", "New skill")).andExpect(status().isCreated());
+
+        Skill skill = new Skill().skillName("Original");
+        em.persist(skill);
+        em.flush();
+        String url = "/api/skills/" + skill.getId();
+        Map<String, Object> body = Map.of("id", skill.getId(), "skillName", "Changed");
+        send(get(url), stranger, null).andExpect(status().isOk());
+        send(put(url), stranger, body).andExpect(status().isForbidden());
+        send(patch(url).contentType("application/merge-patch+json"), stranger, body).andExpect(status().isForbidden());
+        send(delete(url), stranger, null).andExpect(status().isForbidden());
+        assertThat(em.find(Skill.class, skill.getId()).getSkillName()).isEqualTo("Original");
+
+        send(put(url), admin, body).andExpect(status().isOk());
+        send(delete(url), admin, null).andExpect(status().isNoContent());
+    }
+
+    @Test
+    void everyoneCanReadCodeTablesButOnlyAdministratorsCanChangeThem() throws Exception {
+        String url = "/api/code-tables/" + pending.getId();
+        Map<String, Object> body = Map.of("id", pending.getId(), "codeKey", "changed");
+        send(get(url), stranger, null).andExpect(status().isOk());
+        send(post("/api/code-tables"), stranger, Map.of("codeKey", "new")).andExpect(status().isForbidden());
+        send(put(url), stranger, body).andExpect(status().isForbidden());
+        send(patch(url).contentType("application/merge-patch+json"), stranger, body).andExpect(status().isForbidden());
+        send(delete(url), stranger, null).andExpect(status().isForbidden());
+        assertThat(em.find(CodeTables.class, pending.getId()).getCodeKey()).isEqualTo("pending");
+    }
+
+    @Test
+    void creatorsCanEditButNotDeleteTheirOwnSkills() throws Exception {
+        // The creator comes from the signed-in user, whatever the request claims
+        String created = send(post("/api/skills"), stranger, Map.of("skillName", "Tpyo", "createdBy", owner.getUser().getLogin()))
+            .andExpect(status().isCreated())
+            .andReturn()
+            .getResponse()
+            .getContentAsString();
+        Long id = om.readTree(created).get("id").asLong();
+        String url = "/api/skills/" + id;
+        Map<String, Object> body = Map.of("id", id, "skillName", "Typo");
+
+        send(put(url), owner, body).andExpect(status().isForbidden());
+        send(patch(url).contentType("application/merge-patch+json"), owner, body).andExpect(status().isForbidden());
+        send(put(url), stranger, body).andExpect(status().isOk());
+        send(patch(url).contentType("application/merge-patch+json"), stranger, body).andExpect(status().isOk());
+        send(put(url), stranger, body).andExpect(status().isOk());
+        assertThat(em.find(Skill.class, id).getSkillName()).isEqualTo("Typo");
+        send(delete(url), stranger, null).andExpect(status().isForbidden());
+    }
 }
