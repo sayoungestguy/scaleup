@@ -254,4 +254,35 @@ class OwnershipIT {
         send(patch(url("activity-invites")).contentType("application/merge-patch+json"), guest, body).andExpect(status().isBadRequest());
         assertThat(em.find(Activity.class, activity.getId()).getActivityName()).isEqualTo("Original");
     }
+
+    @Test
+    void everyoneCanCreateSkillsButOnlyAdministratorsCanChangeOrDeleteThem() throws Exception {
+        send(post("/api/skills"), stranger, Map.of("skillName", "New skill")).andExpect(status().isCreated());
+
+        Skill skill = new Skill().skillName("Original");
+        em.persist(skill);
+        em.flush();
+        String url = "/api/skills/" + skill.getId();
+        Map<String, Object> body = Map.of("id", skill.getId(), "skillName", "Changed");
+        send(get(url), stranger, null).andExpect(status().isOk());
+        send(put(url), stranger, body).andExpect(status().isForbidden());
+        send(patch(url).contentType("application/merge-patch+json"), stranger, body).andExpect(status().isForbidden());
+        send(delete(url), stranger, null).andExpect(status().isForbidden());
+        assertThat(em.find(Skill.class, skill.getId()).getSkillName()).isEqualTo("Original");
+
+        send(put(url), admin, body).andExpect(status().isOk());
+        send(delete(url), admin, null).andExpect(status().isNoContent());
+    }
+
+    @Test
+    void everyoneCanReadCodeTablesButOnlyAdministratorsCanChangeThem() throws Exception {
+        String url = "/api/code-tables/" + pending.getId();
+        Map<String, Object> body = Map.of("id", pending.getId(), "codeKey", "changed");
+        send(get(url), stranger, null).andExpect(status().isOk());
+        send(post("/api/code-tables"), stranger, Map.of("codeKey", "new")).andExpect(status().isForbidden());
+        send(put(url), stranger, body).andExpect(status().isForbidden());
+        send(patch(url).contentType("application/merge-patch+json"), stranger, body).andExpect(status().isForbidden());
+        send(delete(url), stranger, null).andExpect(status().isForbidden());
+        assertThat(em.find(CodeTables.class, pending.getId()).getCodeKey()).isEqualTo("pending");
+    }
 }

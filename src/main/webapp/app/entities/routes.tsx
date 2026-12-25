@@ -3,6 +3,8 @@ import { Route } from 'react-router-dom';
 
 import ErrorBoundaryRoutes from 'app/shared/error/error-boundary-routes';
 
+import PrivateRoute from 'app/shared/auth/private-route';
+import { AUTHORITIES } from 'app/config/constants';
 import CodeTables from './code-tables';
 import UserProfile from './user-profile';
 import Skill from './skill';
@@ -18,7 +20,7 @@ export default () => {
     <div>
       <ErrorBoundaryRoutes>
         {/* prettier-ignore */}
-        <Route path="code-tables/*" element={<CodeTables />} />
+        <Route path="code-tables/*" element={<PrivateRoute hasAnyAuthorities={[AUTHORITIES.ADMIN]}><CodeTables /></PrivateRoute>} />
         <Route path="user-profile/*" element={<UserProfile />} />
         <Route path="skill/*" element={<Skill />} />
         <Route path="message/*" element={<Message />} />

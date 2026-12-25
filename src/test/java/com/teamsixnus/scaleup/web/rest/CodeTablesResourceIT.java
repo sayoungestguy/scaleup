@@ -11,6 +11,7 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 import com.teamsixnus.scaleup.IntegrationTest;
 import com.teamsixnus.scaleup.domain.CodeTables;
 import com.teamsixnus.scaleup.repository.CodeTablesRepository;
+import com.teamsixnus.scaleup.security.AuthoritiesConstants;
 import com.teamsixnus.scaleup.service.dto.CodeTablesDTO;
 import com.teamsixnus.scaleup.service.mapper.CodeTablesMapper;
 import jakarta.persistence.EntityManager;
@@ -31,7 +32,7 @@ import org.springframework.transaction.annotation.Transactional;
  */
 @IntegrationTest
 @AutoConfigureMockMvc
-@WithMockUser
+@WithMockUser(authorities = AuthoritiesConstants.ADMIN)
 class CodeTablesResourceIT {
 
     private static final String DEFAULT_CATEGORY = "AAAAAAAAAA";

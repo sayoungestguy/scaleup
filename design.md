@@ -253,7 +253,7 @@ Do not show rankings of individuals, private messages or named feedback. Hide fe
 ### 5.10 Admin
 
 - Import people from CSV first, then sync from the company directory.
-- Manage skills with categories, merging of duplicates and approval of suggestions. Today any user can add, edit or delete skills that everyone shares.
+- Manage skills with categories, and merging of duplicates. Anyone can add a skill; only administrators can change or delete one.
 - Set company name, logo, time zone and allowed email domains.
 - Deactivating a leaver cancels their future sessions and tells attendees.
 
@@ -285,7 +285,7 @@ Size is relative: S, M or L.
 | R11 | Completion and one-question feedback                                                                  | Must                   | M    | 2     |
 | R12 | Teams and a manager role                                                                              | Must                   | M    | 2     |
 | R13 | Insights and CSV export                                                                               | Must                   | L    | 2     |
-| R14 | Skill categories, merging and suggestions                                                             | Should                 | M    | 2     |
+| R14 | Skill categories and merging                                                                          | Should                 | M    | 2     |
 | R15 | Conversation view for messages                                                                        | Should                 | M    | 2     |
 | R16 | Single sign-on (OIDC, then SAML if customers need it)                                                 | Must before wider sale | M    | 3     |
 | R17 | Google and Outlook calendar sync; Slack or Teams alerts                                               | Should                 | L    | 3     |
@@ -309,7 +309,7 @@ Evolve the current application; nothing here needs a rewrite.
 | ---------------------------------- | -------------------------------------------------------------------------------------------------------------------------- |
 | `UserProfile`                      | Add team, availability, time zone. Replace `profilePicture` choice with an optional uploaded photo.                        |
 | `UserSkill`                        | Add level. Make years optional. Prevent duplicate entries for the same person, skill and type.                             |
-| `Skill`                            | Add category and status (active, suggested, merged).                                                                       |
+| `Skill`                            | Add category and status (active, merged).                                                                                  |
 | `Activity`                         | Add format, capacity, visibility, meeting link and status. Store length in minutes, converting existing hour values.       |
 | `ActivityInvite`                   | Add direction (invitation or request), responded time and suggested time. Drop `willParticipate`, which duplicates status. |
 | `Notification`, `Feedback`, `Team` | New.                                                                                                                       |
@@ -364,7 +364,7 @@ Start with **one deployment per customer**. It keeps data separate without chang
 | --- | ------------------------------------------------ | ----------------------------------------------------------- |
 | 1   | Internal company tool or open marketplace?       | **Decided:** internal tool                                  |
 | 2   | Can managers see what individuals want to learn? | Only if the employee agrees; team totals otherwise          |
-| 3   | Can anyone add a skill?                          | Anyone can suggest; an administrator approves               |
+| 3   | Can anyone add a skill?                          | **Decided:** anyone can add; only administrators can delete |
 | 4   | Which integration comes first?                   | Whichever the pilot company uses for calendar and sign-in   |
 | 5   | Who pays, and how?                               | Test per-employee pricing with HR sponsors during the pilot |
 
