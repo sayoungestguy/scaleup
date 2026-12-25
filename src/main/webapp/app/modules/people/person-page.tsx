@@ -16,7 +16,7 @@ export const PersonPage = () => {
   const { id } = useParams<'id'>();
   const account = useAppSelector(state => state.authentication.account);
   const isAdmin = hasAnyAuthority(account.authorities, [AUTHORITIES.ADMIN]);
-  const { ready, failed, peopleById, reload } = useDirectory();
+  const { ready, failed, skills, peopleById, reload } = useDirectory();
   const person = peopleById.get(Number(id));
   const isMe = account.id === Number(id);
 
@@ -39,6 +39,9 @@ export const PersonPage = () => {
   const { aboutMe, socialLinks } = person.profile;
   // Administrators can also correct other people's skills, as before
   const canEdit = isMe || isAdmin;
+  const addedByMe = isMe
+    ? skills.filter(skill => skill.createdBy === account.login).sort((a, b) => a.skillName.localeCompare(b.skillName))
+    : [];
 
   return (
     <div className="page">
@@ -119,6 +122,24 @@ export const PersonPage = () => {
             )}
           </div>
         </section>
+        {addedByMe.length > 0 && (
+          <section>
+            <h2>Skills you added</h2>
+            <p className="muted">You can correct the names of skills you added to ScaleUp. The new name shows for everyone.</p>
+            <div className="sheet">
+              <ul className="row-list">
+                {addedByMe.map(skill => (
+                  <li key={skill.id} className="skill-row">
+                    <strong>{skill.skillName}</strong>
+                    <Link to={`/skill/${skill.id}/edit`} aria-label={`Edit ${skill.skillName}`}>
+                      Edit
+                    </Link>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          </section>
+        )}
       </div>
     </div>
   );

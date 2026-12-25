@@ -7,6 +7,7 @@ import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import { convertDateTimeFromServer, convertDateTimeToServer, displayDefaultDateTime } from 'app/shared/util/date-utils';
 import { mapIdList } from 'app/shared/util/entity-utils';
 import { useAppDispatch, useAppSelector } from 'app/config/store';
+import { loadDirectory } from 'app/shared/data/directory.reducer';
 
 import { ISkill } from 'app/shared/model/skill.model';
 import { getSkillById, updateEntity, createEntity, reset } from './skill.reducer';
@@ -39,6 +40,9 @@ export const SkillUpdate = () => {
 
   useEffect(() => {
     if (updateSuccess) {
+      // Refresh the names shown elsewhere, and clear the flag so the next edit doesn't close at once
+      dispatch(loadDirectory());
+      dispatch(reset());
       handleClose();
     }
   }, [updateSuccess]);
