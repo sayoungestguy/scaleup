@@ -18,6 +18,8 @@
     </parent>
 
     <properties>
+        <!-- Newer than the Spring Boot default: older clients are refused by Docker 29+ -->
+        <testcontainers.version>1.21.4</testcontainers.version>
         <!--
             Build properties
             The spring-boot version should match the one managed by https://mvnrepository.com/artifact/tech.jhipster/jhipster-dependencies/${jhipster-dependencies.version}
