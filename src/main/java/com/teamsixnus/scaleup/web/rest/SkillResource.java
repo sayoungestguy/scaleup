@@ -2,6 +2,7 @@ package com.teamsixnus.scaleup.web.rest;
 
 import com.teamsixnus.scaleup.repository.SkillRepository;
 import com.teamsixnus.scaleup.security.AuthoritiesConstants;
+import com.teamsixnus.scaleup.service.OwnershipService;
 import com.teamsixnus.scaleup.service.SkillQueryService;
 import com.teamsixnus.scaleup.service.SkillService;
 import com.teamsixnus.scaleup.service.criteria.SkillCriteria;
@@ -44,11 +45,19 @@ public class SkillResource {
 
     private final SkillService skillService;
 
+    private final OwnershipService ownershipService;
+
     private final SkillRepository skillRepository;
 
     private final SkillQueryService skillQueryService;
 
-    public SkillResource(SkillService skillService, SkillRepository skillRepository, SkillQueryService skillQueryService) {
+    public SkillResource(
+        SkillService skillService,
+        SkillRepository skillRepository,
+        SkillQueryService skillQueryService,
+        OwnershipService ownershipService
+    ) {
+        this.ownershipService = ownershipService;
         this.skillService = skillService;
         this.skillRepository = skillRepository;
         this.skillQueryService = skillQueryService;
@@ -84,7 +93,6 @@ public class SkillResource {
      * @throws URISyntaxException if the Location URI syntax is incorrect.
      */
     @PutMapping("/{id}")
-    @PreAuthorize("hasAuthority(\"" + AuthoritiesConstants.ADMIN + "\")")
     public ResponseEntity<SkillDTO> updateSkill(
         @PathVariable(value = "id", required = false) final Long id,
         @Valid @RequestBody SkillDTO skillDTO
@@ -101,6 +109,7 @@ public class SkillResource {
             throw new BadRequestAlertException("Entity not found", ENTITY_NAME, "idnotfound");
         }
 
+        skillService.findOne(id).ifPresent(this::requireCanEdit);
         skillDTO = skillService.update(skillDTO);
         return ResponseEntity.ok()
             .headers(HeaderUtil.createEntityUpdateAlert(applicationName, false, ENTITY_NAME, skillDTO.getId().toString()))
@@ -119,7 +128,6 @@ public class SkillResource {
      * @throws URISyntaxException if the Location URI syntax is incorrect.
      */
     @PatchMapping(value = "/{id}", consumes = { "application/json", "application/merge-patch+json" })
-    @PreAuthorize("hasAuthority(\"" + AuthoritiesConstants.ADMIN + "\")")
     public ResponseEntity<SkillDTO> partialUpdateSkill(
         @PathVariable(value = "id", required = false) final Long id,
         @NotNull @RequestBody SkillDTO skillDTO
@@ -136,6 +144,7 @@ public class SkillResource {
             throw new BadRequestAlertException("Entity not found", ENTITY_NAME, "idnotfound");
         }
 
+        skillService.findOne(id).ifPresent(this::requireCanEdit);
         Optional<SkillDTO> result = skillService.partialUpdate(skillDTO);
 
         return ResponseUtil.wrapOrNotFound(
@@ -202,5 +211,9 @@ public class SkillResource {
         return ResponseEntity.noContent()
             .headers(HeaderUtil.createEntityDeletionAlert(applicationName, false, ENTITY_NAME, id.toString()))
             .build();
+    }
+
+    private void requireCanEdit(SkillDTO stored) {
+        ownershipService.requireCreatorOrAdmin(stored.getCreatedBy());
     }
 }

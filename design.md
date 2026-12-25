@@ -253,7 +253,7 @@ Do not show rankings of individuals, private messages or named feedback. Hide fe
 ### 5.10 Admin
 
 - Import people from CSV first, then sync from the company directory.
-- Manage skills with categories, and merging of duplicates. Anyone can add a skill; only administrators can change or delete one.
+- Manage skills with categories and merging of duplicates. Anyone can add a skill and edit the ones they added; only administrators can edit any skill or delete one.
 - Set company name, logo, time zone and allowed email domains.
 - Deactivating a leaver cancels their future sessions and tells attendees.
 
@@ -360,12 +360,12 @@ Start with **one deployment per customer**. It keeps data separate without chang
 
 ## 10. Decisions needed
 
-| #   | Question                                         | Recommendation                                              |
-| --- | ------------------------------------------------ | ----------------------------------------------------------- |
-| 1   | Internal company tool or open marketplace?       | **Decided:** internal tool                                  |
-| 2   | Can managers see what individuals want to learn? | Only if the employee agrees; team totals otherwise          |
-| 3   | Can anyone add a skill?                          | **Decided:** anyone can add; only administrators can delete |
-| 4   | Which integration comes first?                   | Whichever the pilot company uses for calendar and sign-in   |
-| 5   | Who pays, and how?                               | Test per-employee pricing with HR sponsors during the pilot |
+| #   | Question                                         | Recommendation                                                                              |
+| --- | ------------------------------------------------ | ------------------------------------------------------------------------------------------- |
+| 1   | Internal company tool or open marketplace?       | **Decided:** internal tool                                                                  |
+| 2   | Can managers see what individuals want to learn? | Only if the employee agrees; team totals otherwise                                          |
+| 3   | Can anyone add a skill?                          | **Decided:** anyone can add and creators can edit their own; only administrators can delete |
+| 4   | Which integration comes first?                   | Whichever the pilot company uses for calendar and sign-in                                   |
+| 5   | Who pays, and how?                               | Test per-employee pricing with HR sponsors during the pilot                                 |
 
 **Before building phase 1:** interview five employees, two managers and two HR leads, and test a clickable version of Home, Find and Request. The problems in section 3 come from code; the priorities in section 6 are judgement and should be checked with real users.
